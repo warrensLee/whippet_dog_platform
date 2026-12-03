@@ -208,45 +208,45 @@ export default function DogForm
                     value={(values.registeredName ?? "") as string}
                     onChange={(v) => onChange("registeredName", v)}
                     required={true}
-                />,
+                />
                 <InputField
                     label="Call Name"
                     value={(values.callName ?? "") as string}
                     onChange={(v) => onChange("callName", v)}
                     placeholder="One name like Bob, Sally, etc."
                     required={true}
-                />,
+                />
                 <InputField
                     label="Birthdate"
                     value={(values.birthdate ?? "") as string}
                     onChange={(v) => onChange("birthdate", v)}
                     type="date"
                     required={true}
-                />,
+                />
                 <InputField
                     label="Registered Number"
                     value={(values.registeredNumber ?? "") as string}
                     onChange={(v) => onChange("registeredNumber", v)}
                     required={false}
-                />,
+                />
                 <InputField
                     label="DNA"
                     value={(values.dna ?? "") as string}
                     onChange={(v) => onChange("dna", v)}
                     required={false}
-                />,
+                />
                 <InputField
                     label="Sire DNA"
                     value={(values.sireDna ?? "") as string}
                     onChange={(v) => onChange("sireDna", v)}
                     required={false}
-                />,
+                />
                 <InputField
                     label="Dam DNA"
                     value={(values.damDna ?? "") as string}
                     onChange={(v) => onChange("damDna", v)}
                     required={false}
-                />,
+                />
                 <InputField
                     label="Registry Type"
                     value={(values.foreignType ?? "") as string}
