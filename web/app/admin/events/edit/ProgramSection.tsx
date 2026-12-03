@@ -1,54 +1,30 @@
-import { DogEntry, getDefinedRacesForProgram } from "./MeetResultTypes";
+import { DogResults, Program } from "./MeetResultTypes";
 import RaceSection from "./RaceSection";
 import { useState } from "react";
 
 type ProgramSectionProps = {
-    program: string;
-    results: DogEntry[];
-    definedRaces: { program: string; race: string }[];
-    definedPrograms: string[];
-    onRaceDogChange: (
-        program: string,
-        raceNumber: string,
-        dog: DogEntry
-    ) => void;
-    onRaceDogRemove: (
-        program: string,
-        raceNumber: string,
-        dog: DogEntry
-    ) => void;
-    onAddDogToRace: (program: string, raceNumber: string, cwaNumber: string) => void;
-    onAddRace: (program: string) => void;
-    onRemoveRace: (program: string, raceNumber: string) => void;
-    onRemoveProgram: (program: string) => void;
-    onMoveProgram: (program: string, direction: "up" | "down") => void;
-    onMoveRace: (program: string, raceNumber: string, direction: "up" | "down") => void;
+    programName: string;
+    value: Program,
+    results: Record<string, DogResults>;
+    onChangeProgram: (program: Program) => void;
+    onRemoveProgram: () => void;
+    onMoveProgram: (direction: "up" | "down") => void;
+    canMoveUp: boolean,
+    canMoveDown: boolean
 };
 
 export default function ProgramSection({
-    program,
+    programName,
+    value,
     results,
-    definedRaces,
-    definedPrograms,
-    onRaceDogChange,
-    onRaceDogRemove,
-    onAddDogToRace,
-    onAddRace,
-    onRemoveRace,
+    canMoveUp,
+    canMoveDown,
     onRemoveProgram,
+    onChangeProgram,
     onMoveProgram,
-    onMoveRace,
 }: ProgramSectionProps) {
     const [collapsed, setCollapsed] = useState(false);
-    const definedRaceNumbers = getDefinedRacesForProgram(definedRaces, program);
-    const programIdx = definedPrograms.indexOf(program);
-    const title = `Program ${program}`;
-
-    function getDogsInRace(raceNumber: string): DogEntry[] {
-        return results.filter(d =>
-            d.races.some(r => r.program === program && r.race === raceNumber)
-        );
-    }
+    const title = `Program ${programName}`;
 
     return (
         <div className="rounded-2xl border border-black/10 bg-[#F8F9FA] p-5 mb-4">
@@ -61,23 +37,23 @@ export default function ProgramSection({
                 </h3>
                 <div className="flex gap-2 items-center">
                     <button
-                        onClick={() => onMoveProgram(program, "up")}
-                        disabled={programIdx <= 0}
+                        onClick={() => onMoveProgram("up")}
+                        disabled={!canMoveUp}
                         className="rounded-full w-7 h-7 flex items-center justify-center bg-gray-200 text-sm font-bold text-gray-600 shadow-sm transition hover:bg-gray-300 disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Move program up"
                     >
                         ↑
                     </button>
                     <button
-                        onClick={() => onMoveProgram(program, "down")}
-                        disabled={programIdx >= definedPrograms.length - 1}
+                        onClick={() => onMoveProgram("down")}
+                        disabled={!canMoveDown}
                         className="rounded-full w-7 h-7 flex items-center justify-center bg-gray-200 text-sm font-bold text-gray-600 shadow-sm transition hover:bg-gray-300 disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Move program down"
                     >
                         ↓
                     </button>
                     <button
-                        onClick={() => onRemoveProgram(program)}
+                        onClick={() => onRemoveProgram()}
                         className="rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-red-700"
                     >
                         Delete Program
@@ -88,34 +64,44 @@ export default function ProgramSection({
 
             {!collapsed && (
                 <>
-                    {definedRaceNumbers.length === 0 && (
+                    {value.length === 0 && (
                         <p className="text-center text-gray-400 text-sm py-6">
                             No races in {title.toLowerCase()} yet. Click &quot;+ Add Race&quot; to start.
                         </p>
                     )}
 
-                    {definedRaceNumbers.map((raceNumber, idx) => {
-                        const dogsInRace = getDogsInRace(raceNumber);
+                    {value.map((race, idx) => {
 
                         return (
                             <RaceSection
-                                key={`${program}-${raceNumber}`}
-                                program={program}
-                                raceNumber={raceNumber}
-                                dogs={dogsInRace}
+                                key={`${programName}-${idx}`}
+                                raceNumber={String(idx + 1)}
                                 results={results}
-                                onRaceDogChange={onRaceDogChange}
-                                onRaceDogRemove={onRaceDogRemove}
-                                onAddDogToRace={onAddDogToRace}
-                                onRemoveRace={onRemoveRace}
-                                onMoveRace={onMoveRace}
-                                raceIdx={idx}
-                                totalRaces={definedRaceNumbers.length}
-                            />
+                                onRemoveRace={() => {
+                                    onChangeProgram(value.toSpliced(idx, 1));
+                                }}
+                                onMoveRace={(direction) => {
+                                    const updatedValue = [...value];
+                                    const tmp = value[idx];
+                                    if (direction == "up") {
+                                        updatedValue[idx] = updatedValue[idx - 1];
+                                        updatedValue[idx - 1] = tmp;
+                                    } else if (direction == "down") {
+                                        updatedValue[idx] = updatedValue[idx + 1];
+                                        updatedValue[idx + 1] = tmp;
+                                    }
+                                    onChangeProgram(updatedValue)
+                                }}
+                                raceResults={race}
+                                onChangeRace={(race) => {
+                                    onChangeProgram(value.toSpliced(idx, 1, race));
+                                }}
+                                canMoveDown={idx < value.length - 1}
+                                canMoveUp={idx > 0} />
                         );
                     })}
                     <button
-                        onClick={() => onAddRace(program)}
+                        onClick={() => onChangeProgram([...value, []])}
                         className="w-full rounded-full bg-[#2E6B3F] px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-[#255733]"
                     >
                         + Add Race

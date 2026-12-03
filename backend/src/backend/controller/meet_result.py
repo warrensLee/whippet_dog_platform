@@ -1,3 +1,6 @@
+from backend.database import get_conn
+from backend import database
+from backend.classes import race_result
 from typing import cast
 from flask import Blueprint, jsonify, request
 from mysql.connector import Error
@@ -94,43 +97,38 @@ def edit_result_view(meet_number):
                 ON rr.CWANumber = mr.CWANumber 
                 AND rr.MeetNumber = mr.MeetNumber
             WHERE mr.MeetNumber = %s
-            ORDER BY mr.CWANumber ASC, rr.Program ASC, rr.RaceNumber ASC
+            ORDER BY rr.Program ASC, rr.RaceNumber ASC
             """,
             (meet_number,),
         ) or []
 
         if not combined_rows:
-            return jsonify({"ok": True, "dogs": [], "races": {}}), 200
+            return jsonify({"ok": True, "data": {"dogs": {}, "programs": []}}), 200
 
         dog_data = {}
-        race_data = {}
-        
+        race_data = []
         for row in combined_rows:
             cwa_number = row.get("CWANumber")
             
             if cwa_number not in dog_data:
                 dog_data[cwa_number] = {
-                    "cwaNumber": cwa_number,
                     "registeredName": row.get("RegisteredName") or "",
                     "callName": row.get("CallName") or "",
                     "shown": bool(row.get("Shown") == "1"),
                     "showPoints":float(row.get("ShowPoints") or 0),
-                    "showPlace": row.get("ShowPlacement") or "0",
+                    "showPlace": row.get("ShowPlacement") or "N/A",
                     "grade": row.get("Grade") or "",
                     "average": float(row.get("Average") or 0),
                     "dpcPoints": int(row.get("meetDPC") or 0),
                     "NARXEarned": float(row.get("NARXEarned") or 0),
                     "ARXEarned": float(row.get("ARXEarned") or 0),
-                    "hcLegEarned": bool(row.get("HCLegEarned") == "1"),
+                    "hcWinner": bool(row.get("HCLegEarned") == "1"),
                     "entryType": row.get("EntryType") or "",
                     "meetPlacement": int(row.get("MeetPlacement") or 0),
                     "meetPoints": float(row.get("MeetPoints") or 0),
                     "dpcLeg": row.get("DPCLeg") == "1",
                     "aomEarned": float(row.get("AOMEarned") or 0) if row.get("AOMEarned") is not None else 0,
                     "birthdate": row.get("Birthdate") or "",
-                    "arxPoints": float(row.get("ARXPoints") or 0),
-                    "narxPoints": float(row.get("NARXPoints") or 0),
-                    "dpcTitle": bool(int(row.get("dogDPC") or 0) >= 15),
                 }
             
             # Skip rows where the dog has no race (rr fields are NULL from LEFT JOIN)
@@ -138,23 +136,25 @@ def edit_result_view(meet_number):
             race = row.get("RaceNumber")
             if not program or not race:
                 continue
+        
+            race = int(race)
+            program = int(program)
 
-            if program not in race_data:
-                race_data[program] = {}
+            if len(race_data) < int(race):
+                race_data.append([])
 
-            if race not in race_data[program]:
-                race_data[program][race] = []
+            if len(race_data[program-1]) < race:
+                race_data[program-1].append([])
             
-            race_data[program][race].append({
-                "dog": cwa_number or "",
-                "box": row.get("Box") or "",
-                "placement": row.get("Placement") or "",
+            race_data[program-1][race-1].append({
+                "cwaNumber": cwa_number or "",
+                "box": row.get("Box") or None,
+                "placement": row.get("Placement") if row.get("Placement") != 0 else "AOM",
                 "incident": row.get("Incident") or ""
             })
+        
 
-        dog_entries = list(dog_data.values())
-
-        return jsonify({"ok": True, "dogs": dog_entries, "races": race_data}), 200
+        return jsonify({"ok": True, "data": { "dogs": dog_data, "programs": race_data} }), 200
 
     except Error as e:
         return handle_error(e, "Database error")
@@ -167,13 +167,13 @@ def bulk_update_edit_result_view(meet_number):
         return jsonify({"ok": False, "error": "You can only edit meet results for meets where you are a judge or race secretary"}), 403
 
     data = request.get_json(silent=True) or {}
-    entries = data.get("entries", []) or []
-
+    dogs = data.get("dogs", {})
+    programs = data.get("programs",[]) 
     editor_id = current_editor_id()
     now = datetime.now(timezone.utc)
 
     try:
-        cwa_numbers = [entry.get("cwaNumber") for entry in entries if entry.get("cwaNumber")]
+        cwa_numbers = [entry for entry in dogs.keys() if entry]
 
         all_in_meet = fetch_all(
             "SELECT DISTINCT CWANumber FROM MeetResults WHERE MeetNumber = %s",
@@ -185,76 +185,15 @@ def bulk_update_edit_result_view(meet_number):
         execute("DELETE FROM RaceResults WHERE MeetNumber = %s", (meet_number,))
         execute("DELETE FROM MeetResults WHERE MeetNumber = %s", (meet_number,))
 
-        for entry in entries:
-            cwa_number = entry.get("cwaNumber")
-            if not cwa_number:
-                continue
-                
-            shown = 1 if entry.get("shown") else 0
-            show_points = float(entry.get("showPoints") or 0)
-
-            show_placement = entry.get("showPlace") or "0"
-            if entry.get("showPlace") == "N/A":
-                show_placement = "0"
-
-            arx_earned = int(entry.get("ARXEarned") or 0)
-            narx_earned = int(entry.get("NARXEarned") or 0)
-            dpc_points = int(entry.get("dpcPoints") or 0)
-            dpc_leg = 1 if entry.get("dpcLeg") == "1" else 0
-            grade = entry.get("grade")
-            entry_type = entry.get("entryType")
-            average = float(entry.get("average") or 0)
-            hcWinner = bool(entry.get("hcWinner") or False)
-            aomEarned = float(entry.get("aomEarned") or 0)
-            meet_placement_str = str(entry.get("meetPlacement") or 0).strip()
-            meet_points_str = str(entry.get("meetPoints") or 0).strip()
-            races = entry.get("races") or []
-            for race in races:
-                program = race.get("program")
-                race_number = race.get("race")
-                box = race.get("box") or None
-                placement = race.get("placement")
-                incident = race.get("incident") or ""
-                
-                if not program or not race_number:
-                    continue
-
-                placement_str = str(placement).strip() if placement else ""
-                
-                try:
-                    placement_num = int(placement_str) if placement_str.isdigit() else 0
-                except (ValueError, TypeError):
-                    placement_num = 0
-                
-                if placement_num > 0:
-                    rr = RaceResult("", "", "", "", "", placement_str, "", "", "", "", None, None)
-                    meet_points = rr.get_placement_points(placement_str)
-                elif placement_str.upper() == "AOM":
-                    meet_points = 0.5
-                    placement_num = 0
-                else:
-                    meet_points = 0
-
-                execute(
-                    """
-                    INSERT INTO RaceResults (
-                        MeetNumber, CWANumber, Program, RaceNumber, Box,
-                        Placement, MeetPoints, AOMEarned, DPCPoints, Incident,
-                        LastEditedBy, LastEditedAt
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (meet_number, cwa_number, program, race_number, box,
-                     placement_num, meet_points, 0, 0, incident, editor_id, now),
-                )
-
-            try:
-                meet_points_val = float(meet_points_str) if meet_points_str and meet_points_str.isdigit() or meet_points_str.replace('.', '', 1).isdigit() else 0
-            except (ValueError, TypeError):
-                meet_points_val = 0
-
-
-            new_result = MeetResult(meet_number, cwa_number, average, grade, int(meet_placement_str) if meet_placement_str and meet_placement_str.isdigit() else 0, 0, 0, meet_points_val, arx_earned, narx_earned, shown, show_placement, show_points, dpc_leg, 0, 1 if hcWinner else 0, aomEarned, dpc_points, entry_type, editor_id, now)
+        for programIdx in range(len(programs)):
+            program = programs[programIdx]
+            for raceIdx in range(len(program)):
+                race = program[raceIdx]
+                for raceEntry in race:
+                    result = RaceResult(meet_number,raceEntry["cwaNumber"],programIdx+1,raceIdx+1,raceEntry["box"] if "box" in raceEntry else None,raceEntry["placement"],0,0,0,raceEntry["incident"] if "incident" in raceEntry else None,editor_id,now)
+                    result.save()
+        for cwaNumber, dog in dogs.items():
+            new_result = MeetResult(meet_number, cwaNumber, dog["average"], dog["grade"], dog["meetPlacement"], 0, 0, dog["meetPoints"], dog["ARXEarned"], dog["NARXEarned"], dog["shown"], dog["showPlace"] if "showPlace" in dog and dog["showPlace"] != "N/A" else None, dog["showPoints"], dog["dpcLeg"], 0, 1 if dog["hcWinner"] else 0, dog["AOMEarned"] if "AOMEarned" in dog else 0, dog["dpcPoints"], dog["entryType"], editor_id, now)
             new_result.save()
 
         for cwa in all_in_meet_set:
@@ -285,8 +224,6 @@ def list_final_meet_results_for_meet(meet_number):
                 "callName": row.get("CallName"),
                 "registeredName": row.get("RegisteredName"),
                 "entryType": row.get("EntryType"),
-                "ownerName": row.get("OwnerName"),
-                "ownerIDs": row.get("OwnerIDs"),
                 "meetPoints": float(row.get("MeetPoints") or 0),
                 "arxEarned": float(row.get("ARXEarned") or 0),
                 "narxEarned": float(row.get("NARXEarned") or 0),

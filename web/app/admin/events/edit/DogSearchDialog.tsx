@@ -15,7 +15,7 @@ function debounce(fn: () => void) {
         timer = setTimeout(fn, 100)
     }
 }
-export default function DogSearchDialog({ open, onClose, onAddDog }: { open: boolean, onClose: () => void, onAddDog: (dog: SearchDogResult) => void }) {
+export default function DogSearchDialog({ open, onClose, onAddDog, dogsInMeet }: { open: boolean, onClose: () => void, onAddDog: (dog: SearchDogResult) => void, dogsInMeet: string[] }) {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [searchResults, setSearchResults] = useState<SearchDogResult[]>([]);
@@ -39,12 +39,13 @@ export default function DogSearchDialog({ open, onClose, onAddDog }: { open: boo
             });
             const json = await res.json().catch(() => null);
             if (!res.ok || !json?.ok) throw new Error(json?.error || "Search failed");
-            const mapped = (json.items || []).map((item: Record<string, unknown>) => ({
+            let mapped: SearchDogResult[] = (json.items || []).map((item: Record<string, unknown>) => ({
                 cwaNumber: String(item.id ?? ""),
                 registeredName: String(item.name ?? ""),
                 callName: String(item.callName ?? ""),
                 grade: String(item.grade ?? ""),
             }));
+            mapped = mapped.filter((item) => !dogsInMeet.includes(item.cwaNumber))
             setSearchResults(mapped);
         } catch (e: unknown) {
             const msg = e instanceof Error ? e.message : "Search error";

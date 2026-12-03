@@ -8,7 +8,7 @@ import type { EventFormValues } from "@/app/admin/events/types";
 import { emptyEventFormValues } from "@/app/admin/events/types";
 import { PersonSearchResult } from "@/app/components/ui/PersonField";
 import MeetResultEditor from "./MeetResultEditor";
-import { MeetResults, DogEntry, toBackendFormat } from "./MeetResultTypes";
+import { MeetResult } from "./MeetResultTypes";
 import { formatDate } from "@/lib/ui/formatDate";
 import AuthGuard from "@/lib/auth/authGuard";
 import authContext from "@/lib/auth/auth";
@@ -152,16 +152,16 @@ function EditEventPage() {
     const [success, setSuccess] = useState("");
     const [form, setForm] = useState<EventFormValues>(emptyEventFormValues);
     const [initialForm, setInitialForm] = useState<EventFormValues>(emptyEventFormValues);
-    const [entries, setEntries] = useState<MeetResults>([])
+    const [entries, setEntries] = useState<MeetResult>({ dogs: {}, programs: [] })
 
-    async function saveMeetResults(entriesToSave: MeetResults) {
+    async function saveMeetResults(entriesToSave: MeetResult) {
         const response = await fetch(`/api/meet_result/edit_result_view/${form.meetNumber}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
             credentials: "include",
-            body: JSON.stringify({ entries: toBackendFormat(entriesToSave) }),
+            body: JSON.stringify(entriesToSave),
         });
 
         const json = await response.json().catch(() => null);
@@ -184,46 +184,7 @@ function EditEventPage() {
                 throw new Error(responseJson.error || "Failed to load results")
             }
 
-            const baseDogs: Omit<DogEntry, "races">[] = responseJson.dogs || [];
-            const dogMap = new Map<string, DogEntry>();
-            for (const base of baseDogs) {
-                dogMap.set(base.cwaNumber, {
-                    ...base,
-                    races: [],
-                    showPlace: base.showPlace == "0" ? "N/A" : base.showPlace,
-                    showPoints: base.showPoints ? String(base.showPoints) : "",
-                    hcLegEarned: !!(base as unknown as { hcLegEarned: number }).hcLegEarned,
-                    dpcLeg: base.dpcLeg ? true : false,
-                } as DogEntry);
-            }
-
-            if (responseJson.races) {
-                const raceData = responseJson.races as Record<string, Record<string, Array<{
-                    dog: string;
-                    box: string;
-                    placement: string;
-                    incident: string;
-                }>>>;
-                for (const [program, racesByNumber] of Object.entries(raceData)) {
-                    for (const [raceNumber, placements] of Object.entries(racesByNumber)) {
-                        for (const placement of placements) {
-                            const existing = dogMap.get(placement.dog);
-                            if (existing) {
-                                existing.races.push({
-                                    program: String(program),
-                                    race: String(raceNumber),
-                                    box: placement.box ? parseInt(placement.box) : undefined,
-                                    placement: placement.placement === "AOM" ? "AOM" : (placement.placement ? parseInt(placement.placement) : 1),
-                                    cwaNumber: placement.dog,
-                                    incident: placement.incident || undefined,
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-
-            setEntries(Array.from(dogMap.values()));
+            setEntries(responseJson.data)
         }
 
 
@@ -304,7 +265,7 @@ function EditEventPage() {
 
     const [resultsValid, setResultsValid] = useState(true);
 
-    const handleEntriesChange = useCallback((newEntries: MeetResults) => {
+    const handleEntriesChange = useCallback((newEntries: MeetResult) => {
         setEntries(newEntries);
         setError("");
         setSuccess("");
