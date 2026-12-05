@@ -80,15 +80,12 @@ def zstd_wrapper(text_stream):
 @database_bp.get("/dump")
 @require_admin
 def dump_database():
-    try:
-        timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-        return Response(
-            zstd_wrapper(generate_sql()),
-            mimetype="application/zstd",
-            headers={"Content-disposition": f"attachment; filename={timestamp}-db-dump.sql.zst"}
-        )
-    except Exception as e:
-        return handle_error(e, "Server error")
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    return Response(
+        zstd_wrapper(generate_sql()),
+        mimetype="application/zstd",
+        headers={"Content-disposition": f"attachment; filename={timestamp}-db-dump.sql.zst"}
+    )
 
 
 def zstd_decompression_wrapper(compressed_stream):

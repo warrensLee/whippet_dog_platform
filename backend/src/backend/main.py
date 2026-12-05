@@ -1,3 +1,4 @@
+from backend.router import app_error_handler
 from flask import Flask
 from backend.config import get_config
 from backend.router import register_routes
@@ -9,6 +10,7 @@ def create_app(config_name='development'):
     app = Flask(__name__)
     seed_user()
     app.config.from_object(get_config())
+    app.register_error_handler(Exception, app_error_handler)
     register_routes(app)
     return app
 

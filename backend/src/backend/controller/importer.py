@@ -1,8 +1,6 @@
 from flask import Blueprint, jsonify, request
-from mysql.connector import Error
 from backend.classes.importer import CsvImporter
 from backend.utils.auth_helpers import current_role, require_admin
-from backend.utils.error_handler import handle_error
 
 import_bp = Blueprint("import_bp", __name__, url_prefix="/api/import")
 importer = CsvImporter()
@@ -35,12 +33,6 @@ def import_csv():
 
     except ValueError as e:
         return jsonify({"ok": False, "error": str(e)}), 400
-
-    except Error as e:
-        return handle_error(e, "Database error")
-
-    except Exception as e:
-        return handle_error(e, "Server error")
 
 @import_bp.get("/types")
 def get_import_types():

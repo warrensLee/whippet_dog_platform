@@ -3,13 +3,11 @@ from backend.classes.dog import Dog
 from flask import Blueprint, json, jsonify, request, Response
 import csv
 import io
-from mysql.connector import Error
 from datetime import datetime, timezone
 from backend.classes.meet import Meet
 from backend.classes.change_log import ChangeLog
 from backend.classes.user_role import UserRole
 from backend.utils.auth_helpers import current_editor_id, current_role, require_scope, require_logged_in, require_admin
-from backend.utils.error_handler import handle_error
 from backend.database import fetch_all
 
 
@@ -48,25 +46,21 @@ def register_meet():
     if role.edit_meet_scope == UserRole.SELF and not _is_meet_owner(meet):
         return jsonify({"ok": False, "error": "Not allowed to create this meet"}), 403
 
-    try:
-        meet.save()
-        Meet.sync_completed_status_for_group(meet.club_abbreviation, meet.meet_date, meet.location)
-        refreshed = Meet.find_by_identifier(meet.meet_number)
+    meet.save()
+    Meet.sync_completed_status_for_group(meet.club_abbreviation, meet.meet_date, meet.location)
+    refreshed = Meet.find_by_identifier(meet.meet_number)
 
-        ChangeLog.log(
-            changed_table="Meet",
-            record_pk=meet.meet_number,
-            operation="INSERT",
-            changed_by=current_editor_id(),
-            source="api/meet/register POST",
-            before_obj=None,
-            after_obj=refreshed.to_dict() if refreshed else meet.to_dict(),
-        )
+    ChangeLog.log(
+        changed_table="Meet",
+        record_pk=meet.meet_number,
+        operation="INSERT",
+        changed_by=current_editor_id(),
+        source="api/meet/register POST",
+        before_obj=None,
+        after_obj=refreshed.to_dict() if refreshed else meet.to_dict(),
+    )
 
-        return jsonify({"ok": True}), 201
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True}), 201
 
 
 @meet_bp.post("/edit")
@@ -100,36 +94,32 @@ def edit_meet():
     if validation_errors:
         return jsonify({"ok": False, "error": ", ".join(validation_errors)}), 400
 
-    try:
-        meet.update()
-        Meet.sync_completed_status_for_group(
-            existing.club_abbreviation,
-            existing.meet_date,
-            existing.location,
-        )
-        Meet.sync_completed_status_for_group(
-            meet.club_abbreviation,
-            meet.meet_date,
-            meet.location,
-        )
+    meet.update()
+    Meet.sync_completed_status_for_group(
+        existing.club_abbreviation,
+        existing.meet_date,
+        existing.location,
+    )
+    Meet.sync_completed_status_for_group(
+        meet.club_abbreviation,
+        meet.meet_date,
+        meet.location,
+    )
 
-        refreshed = Meet.find_by_identifier(meet_number)
-        after_snapshot = refreshed.to_dict() if refreshed else meet.to_dict()
+    refreshed = Meet.find_by_identifier(meet_number)
+    after_snapshot = refreshed.to_dict() if refreshed else meet.to_dict()
 
-        ChangeLog.log(
-            changed_table="Meet",
-            record_pk=meet_number,
-            operation="UPDATE",
-            changed_by=current_editor_id(),
-            source="api/meet/edit POST",
-            before_obj=before_snapshot,
-            after_obj=after_snapshot,
-        )
+    ChangeLog.log(
+        changed_table="Meet",
+        record_pk=meet_number,
+        operation="UPDATE",
+        changed_by=current_editor_id(),
+        source="api/meet/edit POST",
+        before_obj=before_snapshot,
+        after_obj=after_snapshot,
+    )
 
-        return jsonify({"ok": True}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True}), 200
 
 
 @meet_bp.post("/delete")
@@ -145,36 +135,32 @@ def delete_meet():
     if not meet_number:
         return jsonify({"ok": False, "error": "Meet number is required"}), 400
 
-    try:
-        meet = Meet.find_by_identifier(meet_number)
-        if not meet:
-            return jsonify({"ok": False, "error": "Meet does not exist"}), 404
+    meet = Meet.find_by_identifier(meet_number)
+    if not meet:
+        return jsonify({"ok": False, "error": "Meet does not exist"}), 404
 
-        if role.edit_meet_scope == UserRole.SELF and not _is_meet_owner(meet):
-            return jsonify({"ok": False, "error": "Not allowed to delete this meet"}), 403
+    if role.edit_meet_scope == UserRole.SELF and not _is_meet_owner(meet):
+        return jsonify({"ok": False, "error": "Not allowed to delete this meet"}), 403
 
-        before_snapshot = meet.to_dict()
-        old_group = (meet.club_abbreviation, meet.meet_date, meet.location)
-        dogs = Dog.get_dogs_for_meet(meet.meet_number)  
-        meet.delete()
-        Meet.sync_completed_status_for_group(*old_group)
-        for dog in dogs:
-            if dog is not None:
-                dog.update_from_meet_results()
-        ChangeLog.log(
-            changed_table="Meet",
-            record_pk=meet_number,
-            operation="DELETE",
-            changed_by=current_editor_id(),
-            source="api/meet/delete POST",
-            before_obj=before_snapshot,
-            after_obj=None,
-        )
+    before_snapshot = meet.to_dict()
+    old_group = (meet.club_abbreviation, meet.meet_date, meet.location)
+    dogs = Dog.get_dogs_for_meet(meet.meet_number)  
+    meet.delete()
+    Meet.sync_completed_status_for_group(*old_group)
+    for dog in dogs:
+        if dog is not None:
+            dog.update_from_meet_results()
+    ChangeLog.log(
+        changed_table="Meet",
+        record_pk=meet_number,
+        operation="DELETE",
+        changed_by=current_editor_id(),
+        source="api/meet/delete POST",
+        before_obj=before_snapshot,
+        after_obj=None,
+    )
 
-        return jsonify({"ok": True}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True}), 200
 
 
 @meet_bp.get("/get/<meet_number>")
@@ -197,20 +183,16 @@ def list_all_meets():
     role = current_role()
     include_private_all = role is not None and role.edit_meet_scope == UserRole.ALL
 
-    try:
-        meets = Meet.list_all_meets()
-        meets_data = []
+    meets = Meet.list_all_meets()
+    meets_data = []
 
-        for m in meets:
-            include_private = include_private_all
-            if not include_private and role is not None and role.edit_meet_scope == UserRole.SELF:
-                include_private = _is_meet_owner(m)
-            meets_data.append(m.to_dict(include_private=include_private))
+    for m in meets:
+        include_private = include_private_all
+        if not include_private and role is not None and role.edit_meet_scope == UserRole.SELF:
+            include_private = _is_meet_owner(m)
+        meets_data.append(m.to_dict(include_private=include_private))
 
-        return jsonify({"ok": True, "data": meets_data}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True, "data": meets_data}), 200
 
 
 @meet_bp.get("/get/<meet_number>/races")
@@ -250,70 +232,63 @@ def search_meets():
     except:
         page = 1
     sort= (request.args.get("sort") or "dateDesc").strip()
-    try:
-        rows = Meet.search(q, sort, page, limit)
-        count = len(Meet.search(q, limit=None))
+    rows = Meet.search(q, sort, page, limit)
+    count = len(Meet.search(q, limit=None))
 
-        items = []
-        for r in rows:
-            d = dict(r)
-            items.append({
-                "id": d.get("MeetNumber"),
-                "meetNumber": d.get("MeetNumber"),
-                "clubAbbreviation": d.get("ClubAbbreviation"),
-                "meetDate": d.get("MeetDate").strftime("%d-%m-%Y"),
-                "raceSecretary": d.get("RaceSecretary"),
-                "raceSecretaryName": d.get("RaceSecretaryName"),
-                "judge": d.get("Judge"),
-                "judgeName": d.get("JudgeName"),
-                "location": d.get("Location"),
-                "yards": d.get("Yards"),
-                "completed": bool(d.get("Completed")),
-                "eventMeetCount": d.get("EventMeetCount"),
-                "publicNotes": d.get("PublicNotes"),
-            })
-        return jsonify({"ok": True, "total": count, "items": items}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    items = []
+    for r in rows:
+        d = dict(r)
+        items.append({
+            "id": d.get("MeetNumber"),
+            "meetNumber": d.get("MeetNumber"),
+            "clubAbbreviation": d.get("ClubAbbreviation"),
+            "meetDate": d.get("MeetDate").strftime("%d-%m-%Y"),
+            "raceSecretary": d.get("RaceSecretary"),
+            "raceSecretaryName": d.get("RaceSecretaryName"),
+            "judge": d.get("Judge"),
+            "judgeName": d.get("JudgeName"),
+            "location": d.get("Location"),
+            "yards": d.get("Yards"),
+            "completed": bool(d.get("Completed")),
+            "eventMeetCount": d.get("EventMeetCount"),
+            "publicNotes": d.get("PublicNotes"),
+        })
+    return jsonify({"ok": True, "total": count, "items": items}), 200
 
 @meet_bp.get("/grading_guide.csv")
 def get_grading_guide():
-    try:
-        rows = fetch_all(
-            """
-            SELECT DISTINCT
-                Dog.CWANumber,
-                Dog.CallName,
-                Dog.RegisteredName,
-                Dog.CurrentGrade,
-                COALESCE(Dog.Average, 0) AS Average,
-                COALESCE(Dog.MeetPoints, 0) AS MeetPoints,
-                COALESCE(Dog.ARXPoints, 0) AS ARXPoints,
-                COALESCE(Dog.NARXPoints, 0) AS NARXPoints,
-                COALESCE(Dog.DPCPoints, 0) AS DPCPoints,
-                COALESCE(Dog.HighCombinedWins, 0) AS HighCombinedWins,
-                GROUP_CONCAT(DogTitles.Title ORDER BY DogTitles.Title SEPARATOR ', ') AS Titles
-            FROM Dog
-            LEFT JOIN MeetResults ON Dog.CWANumber = MeetResults.CWANumber
-            LEFT JOIN DogTitles ON Dog.CWANumber = DogTitles.CWANumber
-            GROUP BY Dog.CWANumber, Dog.CallName, Dog.RegisteredName, Dog.CurrentGrade,
-                     Dog.Average, Dog.MeetPoints, Dog.ARXPoints, Dog.NARXPoints,
-                     Dog.DPCPoints, Dog.HighCombinedWins
-            ORDER BY Dog.CWANumber
-            """
-        )
+    rows = fetch_all(
+        """
+        SELECT DISTINCT
+            Dog.CWANumber,
+            Dog.CallName,
+            Dog.RegisteredName,
+            Dog.CurrentGrade,
+            COALESCE(Dog.Average, 0) AS Average,
+            COALESCE(Dog.MeetPoints, 0) AS MeetPoints,
+            COALESCE(Dog.ARXPoints, 0) AS ARXPoints,
+            COALESCE(Dog.NARXPoints, 0) AS NARXPoints,
+            COALESCE(Dog.DPCPoints, 0) AS DPCPoints,
+            COALESCE(Dog.HighCombinedWins, 0) AS HighCombinedWins,
+            GROUP_CONCAT(DogTitles.Title ORDER BY DogTitles.Title SEPARATOR ', ') AS Titles
+        FROM Dog
+        LEFT JOIN MeetResults ON Dog.CWANumber = MeetResults.CWANumber
+        LEFT JOIN DogTitles ON Dog.CWANumber = DogTitles.CWANumber
+        GROUP BY Dog.CWANumber, Dog.CallName, Dog.RegisteredName, Dog.CurrentGrade,
+                 Dog.Average, Dog.MeetPoints, Dog.ARXPoints, Dog.NARXPoints,
+                 Dog.DPCPoints, Dog.HighCombinedWins
+        ORDER BY Dog.CWANumber
+        """
+    )
 
-        if not rows:
-            return Response("", mimetype="text/csv")
-        
-        output = io.StringIO()
-        writer = csv.DictWriter(output, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
-        
-        response = Response(output.getvalue().encode("utf-8-sig"), mimetype="text/csv")
-        response.headers["Content-Disposition"] = 'attachment; filename="grading_guide.csv"'
-        return response
-    except Error as e:        
-        return handle_error(e, "Database error")
+    if not rows:
+        return Response("", mimetype="text/csv")
+
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(rows)
+
+    response = Response(output.getvalue().encode("utf-8-sig"), mimetype="text/csv")
+    response.headers["Content-Disposition"] = 'attachment; filename="grading_guide.csv"'
+    return response

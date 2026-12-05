@@ -1,14 +1,13 @@
 from typing import cast
 from flask import Blueprint, jsonify, request
 from datetime import datetime, timezone
-from mysql.connector import Error
 from backend.classes.dog_owner import DogOwner, list_owner_people_for_dog
 from backend.classes.user_role import UserRole
 from backend.classes.change_log import ChangeLog
 from backend.classes.person import Person
 from backend.database import fetch_one
 from backend.utils.auth_helpers import current_editor_id, current_role, require_scope
-from backend.utils.error_handler import handle_error
+
 
 dog_owner_bp = Blueprint("dog_owner", __name__, url_prefix="/api/dog_owner")
 
@@ -24,16 +23,12 @@ def list_dog_owner_links():
 
     person_id = request.args.get("personID")
 
-    try:
-        person = Person.find_by_id(person_id)
-        if not person:
-            return jsonify({"ok": False, "error": "invalid Person"})
-        rows = DogOwner.list_for_person(person.id)
-        data = [r.to_dict() for r in rows]
-        return jsonify({"ok": True, "data": data}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    person = Person.find_by_id(person_id)
+    if not person:
+        return jsonify({"ok": False, "error": "invalid Person"})
+    rows = DogOwner.list_for_person(person.id)
+    data = [r.to_dict() for r in rows]
+    return jsonify({"ok": True, "data": data}), 200
 
 
 
@@ -70,22 +65,19 @@ def add_owner():
     if errors:
         return jsonify({"ok": False, "error": ", ".join(errors)}), 400
 
-    try:
-        owner.save()
+    owner.save()
 
-        ChangeLog.log(
-            changed_table="DogOwner",
-            record_pk=f"{cwa_id}:{person_id}",
-            operation="INSERT",
-            changed_by=current_editor_id(),
-            source="api/dog_owner/add POST",
-            before_obj=None,
-            after_obj=owner.to_dict(),
-        )
+    ChangeLog.log(
+        changed_table="DogOwner",
+        record_pk=f"{cwa_id}:{person_id}",
+        operation="INSERT",
+        changed_by=current_editor_id(),
+        source="api/dog_owner/add POST",
+        before_obj=None,
+        after_obj=owner.to_dict(),
+    )
 
-        return jsonify({"ok": True, "data": owner.to_dict()}), 201
-    except Error as e:
-        return jsonify({"ok": False, "error": f"Database error: {e}"}), 500
+    return jsonify({"ok": True, "data": owner.to_dict()}), 201
 
 
 @dog_owner_bp.post("/delete")
@@ -107,19 +99,16 @@ def remove_owner():
 
     before_obj = existing.to_dict()
 
-    try:
-        DogOwner.delete_one(cwa_id, person_id)
+    DogOwner.delete_one(cwa_id, person_id)
 
-        ChangeLog.log(
-            changed_table="DogOwner",
-            record_pk=f"{cwa_id}:{person_id}",
-            operation="DELETE",
-            changed_by=current_editor_id(),
-            source="api/dog_owner/delete POST",
-            before_obj=before_obj,
-            after_obj=None,
-        )
+    ChangeLog.log(
+        changed_table="DogOwner",
+        record_pk=f"{cwa_id}:{person_id}",
+        operation="DELETE",
+        changed_by=current_editor_id(),
+        source="api/dog_owner/delete POST",
+        before_obj=before_obj,
+        after_obj=None,
+    )
 
-        return jsonify({"ok": True, "data": {"cwaId": cwa_id, "personId": person_id}}), 200
-    except Error as e:
-        return jsonify({"ok": False, "error": f"Database error: {e}"}), 500
+    return jsonify({"ok": True, "data": {"cwaId": cwa_id, "personId": person_id}}), 200

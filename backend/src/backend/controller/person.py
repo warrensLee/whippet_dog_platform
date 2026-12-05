@@ -7,7 +7,6 @@ from backend.database import fetch_all, fetch_one
 from backend.classes.person import Person
 from backend.classes.change_log import ChangeLog
 from backend.utils.auth_helpers import current_editor_id, current_role, current_user, require_logged_in, require_admin
-from backend.utils.error_handler import handle_error
 
 person_bp = Blueprint("person", __name__, url_prefix="/api/person")
 
@@ -64,65 +63,59 @@ def register_person():
     if password and Person.exists(person.person_id):
         return jsonify({"ok": False, "error": "Person already exists"}), 409
 
-    try:
-        person.save()
-        refreshed = Person.find_by_id(person.id)
-        after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
+    person.save()
+    refreshed = Person.find_by_id(person.id)
+    after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
 
-        ChangeLog.log(
-            changed_table="Person",
-            record_pk=person.id,
-            operation="INSERT",
-            changed_by=editor_id,
-            source="api/person/add POST",
-            before_obj=None,
-            after_obj=after_snapshot,
-        )
-        return jsonify({"ok": True, "data": {"personId": person.person_id}}), 201
-    except Error as e:
-        return handle_error(e, "Database error")
+    ChangeLog.log(
+        changed_table="Person",
+        record_pk=person.id,
+        operation="INSERT",
+        changed_by=editor_id,
+        source="api/person/add POST",
+        before_obj=None,
+        after_obj=after_snapshot,
+    )
+    return jsonify({"ok": True, "data": {"personId": person.person_id}}), 201
 
 # This endpoint is used by all users to update information like their address
 @person_bp.post("/update-information")
 @require_logged_in
 def update_information():
-    try:
-        data = request.get_json() or {}
-        person = Person.find_by_identifier(current_editor_id())
-        before_snapshot = person.to_dict()
-        person.first_name = data.get("firstName")
-        person.last_name = data.get("lastName")
-        person.address_line_one = data.get("addressLineOne")
-        person.address_line_two = data.get("addressLineTwo")
-        person.city = data.get("city")
-        person.state_province = data.get("stateProvince")
-        person.zip_code = data.get("zipCode")
-        person.country = data.get("country")
-        person.primary_phone = data.get("primaryPhone")
-        person.secondary_phone = data.get("secondaryPhone")
-        person.last_edited_by = current_editor_id()
-        person.last_edited_at = datetime.now(timezone.utc)
+    data = request.get_json() or {}
+    person = Person.find_by_identifier(current_editor_id())
+    before_snapshot = person.to_dict()
+    person.first_name = data.get("firstName")
+    person.last_name = data.get("lastName")
+    person.address_line_one = data.get("addressLineOne")
+    person.address_line_two = data.get("addressLineTwo")
+    person.city = data.get("city")
+    person.state_province = data.get("stateProvince")
+    person.zip_code = data.get("zipCode")
+    person.country = data.get("country")
+    person.primary_phone = data.get("primaryPhone")
+    person.secondary_phone = data.get("secondaryPhone")
+    person.last_edited_by = current_editor_id()
+    person.last_edited_at = datetime.now(timezone.utc)
 
-        validation_errors = person.validate()
-        if validation_errors:
-            return jsonify({"ok": False, "error": ", ".join(validation_errors)}), 400
+    validation_errors = person.validate()
+    if validation_errors:
+        return jsonify({"ok": False, "error": ", ".join(validation_errors)}), 400
 
-        person.update()
-        refreshed = Person.find_by_id(current_editor_id())
-        after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
+    person.update()
+    refreshed = Person.find_by_id(current_editor_id())
+    after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
 
-        ChangeLog.log(
-            changed_table="Person",
-            record_pk=person.id,
-            operation="UPDATE",
-            changed_by=current_editor_id(),
-            source="api/person/update-information POST",
-            before_obj=before_snapshot,
-            after_obj=after_snapshot,
-        )
-        return jsonify({"ok": True}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    ChangeLog.log(
+        changed_table="Person",
+        record_pk=person.id,
+        operation="UPDATE",
+        changed_by=current_editor_id(),
+        source="api/person/update-information POST",
+        before_obj=before_snapshot,
+        after_obj=after_snapshot,
+    )
+    return jsonify({"ok": True}), 200
 
 @person_bp.post("/edit")
 @require_admin
@@ -153,23 +146,20 @@ def edit_person():
     if validation_errors:
         return jsonify({"ok": False, "error": ", ".join(validation_errors)}), 400
 
-    try:
-        person.update()
-        refreshed = Person.find_by_id(record_id)
-        after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
+    person.update()
+    refreshed = Person.find_by_id(record_id)
+    after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
 
-        ChangeLog.log(
-            changed_table="Person",
-            record_pk=person.id,
-            operation="UPDATE",
-            changed_by=current_editor_id(),
-            source="api/person/edit POST",
-            before_obj=before_snapshot,
-            after_obj=after_snapshot,
-        )
-        return jsonify({"ok": True}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    ChangeLog.log(
+        changed_table="Person",
+        record_pk=person.id,
+        operation="UPDATE",
+        changed_by=current_editor_id(),
+        source="api/person/edit POST",
+        before_obj=before_snapshot,
+        after_obj=after_snapshot,
+    )
+    return jsonify({"ok": True}), 200
 
 @person_bp.post("/delete")
 @require_admin
@@ -202,20 +192,17 @@ def delete_person():
     before_snapshot = existing.to_dict()
     editor_id = current_editor_id()
 
-    try:
-        existing.delete()
-        ChangeLog.log(
-            changed_table="Person",
-            record_pk=existing.id,
-            operation="DELETE",
-            changed_by=editor_id,
-            source="api/person/delete POST",
-            before_obj=before_snapshot,
-            after_obj=None,
-        )
-        return jsonify({"ok": True}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    existing.delete()
+    ChangeLog.log(
+        changed_table="Person",
+        record_pk=existing.id,
+        operation="DELETE",
+        changed_by=editor_id,
+        source="api/person/delete POST",
+        before_obj=before_snapshot,
+        after_obj=None,
+    )
+    return jsonify({"ok": True}), 200
 
 @person_bp.get("/get-information")
 @require_logged_in
@@ -267,16 +254,12 @@ def get_person_name(person_id: str):
     return jsonify({"ok": True, "data": name_data}), 200
 
 
-
 @person_bp.get("/get")
 @require_admin
 def list_all_persons():
-    try:
-        persons = Person.list_all_persons()
-        persons_data = [p.to_dict() for p in persons]
-        return jsonify({"ok": True, "data": persons_data}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    persons = Person.list_all_persons()
+    persons_data = [p.to_dict() for p in persons]
+    return jsonify({"ok": True, "data": persons_data}), 200
 
 
 @person_bp.get("/search")
@@ -332,44 +315,34 @@ def search_people():
         LIMIT 200
     """
 
-    try:
-        rows = fetch_all(sql, params) or []
-        people = []
-        for row in rows:
-            p = Person.from_db_row(row) if hasattr(Person, "from_db_row") else None
-            people.append(p.to_dict() if p else row)
-        return jsonify({"ok": True, "data": people}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    rows = fetch_all(sql, params) or []
+    people = []
+    for row in rows:
+        p = Person.from_db_row(row) if hasattr(Person, "from_db_row") else None
+        people.append(p.to_dict() if p else row)
+    return jsonify({"ok": True, "data": people}), 200
 
 @person_bp.get("/mine")
 @require_logged_in
 def get_my_person():
-    try:
-        person = Person.find_by_id(current_editor_id())
+    person = Person.find_by_id(current_editor_id())
 
-        if not person:
-            person = Person.find_by_identifier(current_editor_id())
+    if not person:
+        person = Person.find_by_identifier(current_editor_id())
 
-        if not person:
-            return jsonify({"ok": False, "error": "Person does not exist"}), 404
+    if not person:
+        return jsonify({"ok": False, "error": "Person does not exist"}), 404
 
-        return jsonify({"ok": True, "data": person.to_dict()}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True, "data": person.to_dict()}), 200
 
 
 @person_bp.post("/update-profile")
 @require_logged_in
 def update_profile():
-    try:
-        person = Person.find_by_id(current_editor_id())
-        person.public_notes = request.data.decode("utf-8")
-        person.update()
-        return jsonify({"ok": True})
-    except Error as e:
-        print(e)
-        return jsonify({"ok": False, "error" : "internal server error"})
+    person = Person.find_by_id(current_editor_id())
+    person.public_notes = request.data.decode("utf-8")
+    person.update()
+    return jsonify({"ok": True})
 
 @person_bp.post("/reset-password")
 @require_admin
@@ -385,30 +358,27 @@ def reset_password():
     if len(new_password) < 6:
         return jsonify({"ok": False, "error": "New password must be at least 6 characters"}), 400
 
-    try:
-        person = Person.find_by_identifier(person_id)
-        if not person:
-            return jsonify({"ok": False, "error": "Person does not exist"}), 404
+    person = Person.find_by_identifier(person_id)
+    if not person:
+        return jsonify({"ok": False, "error": "Person does not exist"}), 404
 
-        before_snapshot = person.to_dict()
+    before_snapshot = person.to_dict()
 
-        person.set_password(new_password)
-        person.last_edited_by = current_editor_id()
-        person.last_edited_at = datetime.now(timezone.utc)
-        person.update()
+    person.set_password(new_password)
+    person.last_edited_by = current_editor_id()
+    person.last_edited_at = datetime.now(timezone.utc)
+    person.update()
 
-        refreshed = Person.find_by_identifier(person_id)
-        after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
+    refreshed = Person.find_by_identifier(person_id)
+    after_snapshot = refreshed.to_dict() if refreshed else person.to_dict()
 
-        ChangeLog.log(
-            changed_table="Person",
-            record_pk=person.id,
-            operation="UPDATE",
-            changed_by=current_editor_id(),
-            source="api/person/reset-password POST",
-            before_obj=before_snapshot,
-            after_obj=after_snapshot,
-        )
-        return jsonify({"ok": True}), 200
-    except Error as e:
-        return handle_error(e, "Database error")
+    ChangeLog.log(
+        changed_table="Person",
+        record_pk=person.id,
+        operation="UPDATE",
+        changed_by=current_editor_id(),
+        source="api/person/reset-password POST",
+        before_obj=before_snapshot,
+        after_obj=after_snapshot,
+    )
+    return jsonify({"ok": True}), 200

@@ -1,3 +1,6 @@
+from werkzeug.exceptions import HTTPException
+from backend.utils.error_handler import logger
+from flask import jsonify
 import os
 from flask import Blueprint
 from .controller.authentication import auth_bp
@@ -20,7 +23,6 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 main_bp = Blueprint("main", __name__)
 
-
 @api_bp.get("/turnstile")
 def turnstile():
     return os.environ["CF_TURNSTILE_SITE_KEY"], 200
@@ -39,6 +41,11 @@ def health():
         finally:
             cur.close()
 
+def app_error_handler(error):
+    logger.exception(f"{str(error)}")
+    if isinstance(error, HTTPException):
+      return jsonify({"ok": False, "error": error.description}), error.code 
+    return jsonify({"ok":False, "error": "An internal server error has occurred"}), 500
 
 def register_routes(app):
     """Register all blueprints with the Flask app"""

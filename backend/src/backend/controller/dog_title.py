@@ -1,6 +1,5 @@
 from typing import cast
 from flask import Blueprint, jsonify, request
-from mysql.connector import Error
 from datetime import datetime, timezone
 from backend.classes.dog_title import DogTitle
 from backend.classes.dog_owner import DogOwner
@@ -11,7 +10,6 @@ from backend.classes.change_log import ChangeLog
 from backend.classes.user_role import UserRole
 from backend.database import fetch_one
 from backend.utils.auth_helpers import current_editor_id, current_role, require_scope
-from backend.utils.error_handler import handle_error
 
 
 dog_title_bp = Blueprint("dog_title", __name__, url_prefix="/api/dog_title")
@@ -54,28 +52,24 @@ def add_dog_title(send_email=True):
     if DogTitle.exists(dog_title.cwa_number, dog_title.title):
         return jsonify({"ok": False, "error": "Dog already has this title"}), 409
 
-    try:
-        dog_title.save()
-        dog = Dog.find_by_identifier(dog_title.cwa_number)
-        if dog and send_email:
-            pdf_bytes = generate_title_pdf(dog, dog_title.title)
-            for email in dog.get_owner_emails():
-                send_titles_email(email, pdf_bytes, f"{dog.registered_name}_titles.pdf")
+    dog_title.save()
+    dog = Dog.find_by_identifier(dog_title.cwa_number)
+    if dog and send_email:
+        pdf_bytes = generate_title_pdf(dog, dog_title.title)
+        for email in dog.get_owner_emails():
+            send_titles_email(email, pdf_bytes, f"{dog.registered_name}_titles.pdf")
 
-        ChangeLog.log(
-            changed_table="DogTitle",
-            record_pk=f"{dog_title.cwa_number}|{dog_title.title}",
-            operation="INSERT",
-            changed_by=current_editor_id(),
-            source="api/dog_title/add POST",
-            before_obj=None,
-            after_obj=dog_title.to_dict(),
-        )
+    ChangeLog.log(
+        changed_table="DogTitle",
+        record_pk=f"{dog_title.cwa_number}|{dog_title.title}",
+        operation="INSERT",
+        changed_by=current_editor_id(),
+        source="api/dog_title/add POST",
+        before_obj=None,
+        after_obj=dog_title.to_dict(),
+    )
 
-        return jsonify({"ok": True, "data": dog_title.to_dict()}), 201
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True, "data": dog_title.to_dict()}), 201
 
 
 #TODO: Remove confirm argument
@@ -100,28 +94,24 @@ def delete_dog_title():
                 "error": "You can only delete titles on dogs you own"
             }), 403
 
-    try:
-        dog_title = DogTitle.find_by_identifier(cwa_number, title)
-        if not dog_title:
-            return jsonify({"ok": False, "error": "Dog title does not exist"}), 404
+    dog_title = DogTitle.find_by_identifier(cwa_number, title)
+    if not dog_title:
+        return jsonify({"ok": False, "error": "Dog title does not exist"}), 404
 
-        before_snapshot = dog_title.to_dict()
-        dog_title.delete(cwa_number, title)
+    before_snapshot = dog_title.to_dict()
+    dog_title.delete(cwa_number, title)
 
-        ChangeLog.log(
-            changed_table="DogTitle",
-            record_pk=f"{cwa_number}|{title}",
-            operation="DELETE",
-            changed_by=current_editor_id(),
-            source="api/dog_title/delete POST",
-            before_obj=before_snapshot,
-            after_obj=None,
-        )
+    ChangeLog.log(
+        changed_table="DogTitle",
+        record_pk=f"{cwa_number}|{title}",
+        operation="DELETE",
+        changed_by=current_editor_id(),
+        source="api/dog_title/delete POST",
+        before_obj=before_snapshot,
+        after_obj=None,
+    )
 
-        return jsonify({"ok": True, "data": {"cwaNumber": cwa_number, "title": title}}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True, "data": {"cwaNumber": cwa_number, "title": title}}), 200
 
 
 @dog_title_bp.get("/get/<cwa_number>")
@@ -140,30 +130,26 @@ def get_earned_titles():
     if not start or not end:
         return jsonify({"ok": False, "error": "start and end are required"}), 400
 
-    try:
-        rows = DogTitle.list_titles_in_date_range(start, end)
+    rows = DogTitle.list_titles_in_date_range(start, end)
 
-        data = []
-        for row in rows:
-            owner_first = row.get("OwnerFirstName") or ""
-            owner_last = row.get("OwnerLastName") or ""
-            owner_name = f"{owner_first} {owner_last}".strip()
+    data = []
+    for row in rows:
+        owner_first = row.get("OwnerFirstName") or ""
+        owner_last = row.get("OwnerLastName") or ""
+        owner_name = f"{owner_first} {owner_last}".strip()
 
-            data.append({
-                "cwaNumber": row.get("CWANumber"),
-                "registeredName": row.get("RegisteredName"),
-                "callName": row.get("CallName"),
-                "title": row.get("Title"),
-                "titleNumber": row.get("TitleNumber"),
-                "titleDate": row.get("TitleDate").isoformat() if row.get("TitleDate") else None,
-                "namePrefix": row.get("NamePrefix"),
-                "nameSuffix": row.get("NameSuffix"),
-                "ownerPersonID": row.get("OwnerPersonID"),
-                "ownerName": owner_name or None,
-                "ownerEmail": row.get("OwnerEmailAddress"),
-            })
+        data.append({
+            "cwaNumber": row.get("CWANumber"),
+            "registeredName": row.get("RegisteredName"),
+            "callName": row.get("CallName"),
+            "title": row.get("Title"),
+            "titleNumber": row.get("TitleNumber"),
+            "titleDate": row.get("TitleDate").isoformat() if row.get("TitleDate") else None,
+            "namePrefix": row.get("NamePrefix"),
+            "nameSuffix": row.get("NameSuffix"),
+            "ownerPersonID": row.get("OwnerPersonID"),
+            "ownerName": owner_name or None,
+            "ownerEmail": row.get("OwnerEmailAddress"),
+        })
 
-        return jsonify({"ok": True, "data": data, "count": len(data)}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True, "data": data, "count": len(data)}), 200

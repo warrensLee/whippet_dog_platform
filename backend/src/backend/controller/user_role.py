@@ -1,9 +1,8 @@
 from flask import Blueprint, jsonify, request
-from mysql.connector import Error
 from backend.classes.user_role import UserRole
 from backend.classes.change_log import ChangeLog
 from backend.utils.auth_helpers import current_editor_id, current_role, require_admin
-from backend.utils.error_handler import handle_error
+
 
 user_role_bp = Blueprint("user_role", __name__, url_prefix="/api/user_role")
 
@@ -42,24 +41,20 @@ def register_user_role():
     if UserRole.exists(user_role.title):
         return jsonify({"ok": False, "error": "User role already exists"}), 409
 
-    try:
-        user_role.save()
+    user_role.save()
 
-        ChangeLog.log(
-            changed_table="UserRole",
-            record_pk=user_role.title,
-            operation="INSERT",
-            changed_by=current_editor_id(),
-            source="api/user_role/register POST",
-            before_obj=None,
-            after_obj=user_role.to_dict(),
-        )
+    ChangeLog.log(
+        changed_table="UserRole",
+        record_pk=user_role.title,
+        operation="INSERT",
+        changed_by=current_editor_id(),
+        source="api/user_role/register POST",
+        before_obj=None,
+        after_obj=user_role.to_dict(),
+    )
 
-        saved = UserRole.find_by_title(user_role.title)
-        return jsonify({"ok": True, "data": saved.to_dict() if saved else user_role.to_dict()}), 201
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    saved = UserRole.find_by_title(user_role.title)
+    return jsonify({"ok": True, "data": saved.to_dict() if saved else user_role.to_dict()}), 201
 
 
 @user_role_bp.post("/edit")
@@ -86,24 +81,20 @@ def edit_user_role():
     if errors:
         return jsonify({"ok": False, "error": ", ".join(errors)}), 400
 
-    try:
-        user_role.update_by_id()
-        role_after = UserRole.find_by_id(role_id)
+    user_role.update_by_id()
+    role_after = UserRole.find_by_id(role_id)
 
-        ChangeLog.log(
-            changed_table="UserRole",
-            record_pk=user_role.title,
-            operation="UPDATE",
-            changed_by=current_editor_id(),
-            source="api/user_role/edit POST",
-            before_obj=role_before.to_dict(),
-            after_obj=role_after.to_dict() if role_after else user_role.to_dict(),
-        )
+    ChangeLog.log(
+        changed_table="UserRole",
+        record_pk=user_role.title,
+        operation="UPDATE",
+        changed_by=current_editor_id(),
+        source="api/user_role/edit POST",
+        before_obj=role_before.to_dict(),
+        after_obj=role_after.to_dict() if role_after else user_role.to_dict(),
+    )
 
-        return jsonify({"ok": True, "data": role_after.to_dict()}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True, "data": role_after.to_dict()}), 200
 
 
 @user_role_bp.post("/delete")
@@ -125,20 +116,16 @@ def delete_user_role():
 
     before_snapshot = target.to_dict()
 
-    try:
-        target.delete_by_id()
+    target.delete_by_id()
 
-        ChangeLog.log(
-            changed_table="UserRole",
-            record_pk=target.title,
-            operation="DELETE",
-            changed_by=current_editor_id(),
-            source="api/user_role/delete POST",
-            before_obj=before_snapshot,
-            after_obj=None,
-        )
+    ChangeLog.log(
+        changed_table="UserRole",
+        record_pk=target.title,
+        operation="DELETE",
+        changed_by=current_editor_id(),
+        source="api/user_role/delete POST",
+        before_obj=before_snapshot,
+        after_obj=None,
+    )
 
-        return jsonify({"ok": True}), 200
-
-    except Error as e:
-        return handle_error(e, "Database error")
+    return jsonify({"ok": True}), 200
