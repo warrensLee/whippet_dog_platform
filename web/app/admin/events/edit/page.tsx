@@ -200,10 +200,11 @@ function EditEventPage() {
             let cancelled = false;
 
             async function loadEvent() {
+                if (isNew)
+                    return
                 setLoading(true);
                 setError("");
                 setSuccess("");
-
                 try {
                     const res = await fetch(
                         `/api/meet/get/${encodeURIComponent(meetNumber)}`,
@@ -254,7 +255,7 @@ function EditEventPage() {
                 cancelled = true;
             };
         },
-        [meetNumber]
+        [meetNumber, isNew]
     );
 
     function handleResetForm() {

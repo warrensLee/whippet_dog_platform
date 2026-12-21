@@ -69,7 +69,7 @@ export const emptyEventFormValues: EventFormValues = {
     raceSecretary: null,
     judge: null,
     location: "",
-    yards: "",
+    yards: "200",
     publicNotes: "",
     privateNotes: "",
 };
