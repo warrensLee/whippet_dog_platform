@@ -32,7 +32,7 @@ class CsvImporter:
         "dogs": {
             "cwaNumber": ("cwaNumber", "CWANumber", "CWA NO", "CWA No", "CWA No.", "CWA #"),
             "registeredName": ("registeredName", "RegisteredName", "REGISTERED NAME", "Registered Name"),
-            "foreignType": {"KennelClub", "foreignType"},
+            "registry": {"KennelClub", "foreignType", "Registry"},
             "callName": ("callName", "CallName", "CALL NAME", "Call Name", "NAME"),
             "birthdate": ("birthdate", "Birthdate", "BIRTHDATE", "Birth Date"),
             "status": ("status", "Status"),
@@ -100,7 +100,7 @@ class CsvImporter:
     }
 
     PASSTHROUGH = {
-        "dogs": ["registeredNumber", "foreignType", "pedigreeLink",
+        "dogs": ["registeredNumber", "registry", "pedigreeLink",
                  "average", "meetPoints", "arxPoints", "narxPoints", "showPoints", "dpcLegs",
                  "meetWins", "meetAppearences", "highCombinedWins", "dpcPoints",
                   "manualMeetPointsAdjustment", "manualArxPointsAdjustment",

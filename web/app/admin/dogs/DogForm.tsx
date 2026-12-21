@@ -249,8 +249,8 @@ export default function DogForm
                 />
                 <InputField
                     label="Registry Type"
-                    value={(values.foreignType ?? "") as string}
-                    onChange={(v) => onChange("foreignType", v)}
+                    value={(values.registry ?? "") as string}
+                    onChange={(v) => onChange("registry", v)}
                     required={false}
                 />
 

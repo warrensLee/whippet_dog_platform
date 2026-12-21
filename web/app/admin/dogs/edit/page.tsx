@@ -66,7 +66,7 @@ type RawDogGetResponse = {
         cwaNumber?: string;
         currentGrade?: string | null;
         registeredNumber?: string | null;
-        foreignType?: string | null;
+        registry?: string | null;
         callName?: string | null;
         registeredName?: string | null;
         birthdate?: string | null;
@@ -121,7 +121,7 @@ function buildFormFromDog(data: NonNullable<RawDogGetResponse["data"]>): DogForm
         cwaNumber: normalizeText(data.cwaNumber),
         currentGrade: normalizeText(data.currentGrade),
         registeredNumber: normalizeText(data.registeredNumber),
-        foreignType: normalizeText(data.foreignType),
+        registry: normalizeText(data.registry),
         callName: normalizeText(data.callName),
         registeredName: normalizeText(data.registeredName),
         birthdate: toHtmlDate(data.birthdate!),
@@ -178,7 +178,7 @@ function buildEditPayload(form: DogFormValues): DogFormValues {
         cwaNumber: form.cwaNumber.trim(),
         currentGrade: form.currentGrade.trim(),
         registeredNumber: form.registeredNumber.trim(),
-        foreignType: form.foreignType.trim(),
+        registry: form.registry.trim(),
         callName: form.callName.trim(),
         registeredName: form.registeredName.trim(),
         birthdate: normalizeDateInput(form.birthdate),

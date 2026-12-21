@@ -1,0 +1,2 @@
+ALTER TABLE Dog 
+RENAME COLUMN ForeignType TO Registry;

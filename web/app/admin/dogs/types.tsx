@@ -29,7 +29,7 @@ export type DogFormValues =
     cwaNumber: string;
     currentGrade: string;
     registeredNumber: string;
-    foreignType: string;
+    registry: string;
     callName: string;
     registeredName: string;
     birthdate: string;
@@ -90,7 +90,7 @@ export const emptyDogFormValues: DogFormValues =
   cwaNumber: "",
   currentGrade: "",
   registeredNumber: "",
-  foreignType: "AKC",
+  registry: "AKC",
   callName: "",
   registeredName: "",
   birthdate: "",

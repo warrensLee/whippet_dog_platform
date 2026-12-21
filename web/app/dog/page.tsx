@@ -222,7 +222,7 @@ function DogPage() {
                   <FieldRow label="NARX Points" value={dog.adjustedNarxPoints ?? dog.narxPoints} />
                   <FieldRow label="DPC Points" value={dog.adjustedDpcPoints ?? dog.dpcPoints} />
                   <FieldRow label="Registered #" value={dog.registeredNumber} />
-                  <FieldRow label="Registry Type" value={dog.foreignType} />
+                  <FieldRow label="Registry Type" value={dog.registry} />
                   <FieldRow label="AKC/CKC Champion" value={dog.kennelClubChampion ? "Yes" : "No"} />
                   <FieldRow label="DNA" value={dog.dna} />
                   <FieldRow label="Sire DNA" value={dog.sireDna} />

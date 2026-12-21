@@ -8,7 +8,7 @@ CREATE TABLE `Dog` (
     `ID` INT PRIMARY KEY AUTO_INCREMENT,
     `CWANumber` VARCHAR(10) NOT NULL UNIQUE,
     `RegisteredNumber` VARCHAR(200),
-    `ForeignType` VARCHAR(50),
+    `Registry` VARCHAR(50),
     `CallName` VARCHAR(50),
     `RegisteredName` VARCHAR(100) NOT NULL,
     `Birthdate` DATE NOT NULL,

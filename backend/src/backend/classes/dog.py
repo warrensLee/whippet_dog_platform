@@ -20,7 +20,7 @@ class Dog:
     VALID_STATUSES = {"Active", "Inactive"}
     VALID_GRADES = {"FTE", "D", "C", "B", "A"}
 
-    def __init__(self, cwa_number, registered_number, foreign_type, call_name,
+    def __init__(self, cwa_number, registered_number, registry, call_name,
                  registered_name, birthdate, pedigree_link, status, average, current_grade, meet_points, arx_points,
                  narx_points, show_points, dpc_legs, meet_wins, meet_appearences, high_combined_wins, aom_earned, public_notes, private_notes, 
                  dna, sire_dna, dam_dna, kennel_club_champion=False, last_edited_by=None, last_edited_at=None,
@@ -32,7 +32,7 @@ class Dog:
                   historical_meet_points_1=0, historical_meet_points_2=0, historical_meet_points_3=0):
         self.cwa_number = cwa_number
         self.registered_number = registered_number
-        self.foreign_type = foreign_type
+        self.registry =registry 
         self.call_name = call_name
         self.registered_name = registered_name
         self.birthdate = birthdate
@@ -326,7 +326,7 @@ class Dog:
         return cls(
             cwa_number=(data.get("cwaNumber") or "").strip(),
             registered_number=(data.get("registeredNumber") or "").strip() or None,
-            foreign_type=(data.get("foreignType") or "").strip() or None,
+            registry=(data.get("registry") or "").strip() or None,
             call_name=(data.get("callName") or "").strip(),
             registered_name=(data.get("registeredName") or "").strip(),
             birthdate=datetime.strptime((data.get("birthdate") or "").strip(),"%Y-%m-%d") if data.get("birthdate") else None,
@@ -374,7 +374,7 @@ class Dog:
         return cls(
             cwa_number=row.get("CWANumber"),
             registered_number=row.get("RegisteredNumber"),
-            foreign_type=row.get("ForeignType"),
+            registry=row.get("Registry"),
             call_name=row.get("CallName"),
             registered_name=row.get("RegisteredName"),
             birthdate=row.get("Birthdate"),
@@ -419,7 +419,7 @@ class Dog:
         """Find a dog by cwa_number."""
         row = fetch_one(
             """
-            SELECT CWANumber, RegisteredNumber, ForeignType,
+            SELECT CWANumber, RegisteredNumber, Registry,
                     CallName, RegisteredName, Birthdate, PedigreeLink,
                     Status, Average, CurrentGrade,
                     MeetPoints, ARXPoints, NARXPoints, ShowPoints,
@@ -715,7 +715,7 @@ class Dog:
             execute(
                 """
                 INSERT INTO Dog (
-                    CWANumber,RegisteredNumber, ForeignType,
+                    CWANumber,RegisteredNumber, Registry,
                     CallName, RegisteredName, Birthdate, PedigreeLink,
                     Status, Average, CurrentGrade,
                     MeetPoints, ARXPoints, NARXPoints, ShowPoints,
@@ -736,7 +736,7 @@ class Dog:
                 (
                     self.cwa_number,
                     self.registered_number,
-                    self.foreign_type,
+                    self.registry,
                     self.call_name,
                     self.registered_name,
                     self.birthdate,
@@ -787,7 +787,7 @@ class Dog:
                 """
                 UPDATE Dog
                 SET RegisteredNumber = %s,
-                    ForeignType = %s,
+                    Registry = %s,
                     CallName = %s,
                     RegisteredName = %s,
                     Birthdate = %s,
@@ -829,7 +829,7 @@ class Dog:
                 """,
                 (
                     self.registered_number,
-                    self.foreign_type,
+                    self.registry,
                     self.call_name,
                     self.registered_name,
                     self.birthdate,
@@ -1052,7 +1052,7 @@ class Dog:
         data = {
             "cwaNumber": self.cwa_number,
             "registeredNumber": self.registered_number,
-            "foreignType": self.foreign_type,
+            "registry": self.registry,
             "callName": self.call_name,
             "registeredName": self.registered_name,
             "birthdate": self.birthdate.strftime("%d-%m-%Y"), 

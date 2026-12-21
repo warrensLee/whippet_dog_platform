@@ -32,7 +32,7 @@ function buildCreatePayload(form: DogFormValues): DogFormValues {
         cwaNumber: form.cwaNumber.trim(),
         currentGrade: form.currentGrade.trim(),
         registeredNumber: form.registeredNumber.trim(),
-        foreignType: form.foreignType.trim(),
+        registry: form.registry.trim(),
         callName: form.callName.trim(),
         registeredName: form.registeredName.trim(),
         birthdate: form.birthdate,

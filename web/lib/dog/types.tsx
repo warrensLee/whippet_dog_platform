@@ -1,7 +1,7 @@
 export interface DogDetail {
   cwaNumber: string;
   registeredNumber?: string | null;
-  foreignType?: string | null;
+  registry?: string | null;
   callName?: string | null;
   registeredName: string;
   birthdate?: string | null;
@@ -49,7 +49,6 @@ export interface DogDetail {
 
   akcNumber?: string | null;
   ckcNumber?: string | null;
-  foreignNumber?: string | null;
   ytdShowPoints?: number | null;
   ytdYear?: number | null;
   kennelClubChampion?: boolean | null;
