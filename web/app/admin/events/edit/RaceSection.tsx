@@ -21,7 +21,6 @@ export default function RaceSection({
     canMoveDown,
     canMoveUp
 }: RaceSectionProps) {
-    const [showAddDog, setShowAddDog] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -107,76 +106,53 @@ export default function RaceSection({
                     >
                         Delete Race
                     </button>
-                    <button
-                        onClick={() => {
-                            setShowAddDog(!showAddDog);
-                            setSearchQuery("");
-                            if (!showAddDog) {
-                                setTimeout(() => searchInputRef.current?.focus(), 0);
-                            }
-                        }}
-                        className="rounded-full bg-[#2E6B3F] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#255733]"
-                    >
-                        {showAddDog ? "Cancel" : "+ Add Dog"}
-                    </button>
                 </div>
             </div>
 
-            {showAddDog && (
-                <div className="mb-3 relative">
-                    <input
-                        ref={searchInputRef}
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => {
-                            setSearchQuery(e.target.value);
-                        }}
-                        onKeyDown={(e) => {
-                            if (e.key == "Enter") {
-                                e.preventDefault()
-                                if (searchResults.length > 0)
-                                    handleSelectDog(searchResults[0])
-                            }
-                        }}
-                        placeholder="Search by call name, registered name, or CWA number. Enter quick adds the first result"
-                        className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-[#12301D] outline-none focus:ring-2 focus:ring-[#2E6B3F]/30"
-                    />
-                    {searchQuery && searchResults.length > 0 && (
-                        <ul className="absolute z-10 mt-1 w-full rounded-lg border border-black/10 bg-white shadow-lg max-h-60 overflow-y-auto">
-                            {searchResults.map((cwaNumber, idx) => (
-                                <li
-                                    key={cwaNumber}
-                                    onClick={() => handleSelectDog(cwaNumber)}
-                                    className={`px-3 py-2 text-sm cursor-pointer transition bg-gray-10 hover:bg-gray-200` + (idx == 0 ? "border-black border-2" : "")}
-                                >
-                                    <div className="font-medium text-[#12301D]">
-                                        {results[cwaNumber].callName}
-                                        {results[cwaNumber].callName !== results[cwaNumber].registeredName && (
-                                            <span className="text-gray-500 ml-1">({results[cwaNumber].registeredName})</span>
-                                        )}
-                                    </div>
-                                    <div className="text-xs text-gray-500">CWA: {cwaNumber}</div>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    {availableDogs.length === 0 && !searchQuery && (
-                        <p className="mt-2 text-xs text-gray-400">All dogs already in this race</p>
-                    )}
-                    {searchQuery && searchResults.length === 0 && (
-                        <p className="mt-2 text-xs text-gray-400">No dogs found</p>
-                    )}
-                    <button
-                        onClick={() => {
-                            setShowAddDog(false);
-                            setSearchQuery("");
-                        }}
-                        className="mt-2 rounded-full bg-[#2E6B3F] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#255733]"
-                    >
-                        Close
-                    </button>
-                </div>
-            )}
+            <div className="mb-3 relative">
+                <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key == "Enter") {
+                            e.preventDefault()
+                            if (searchResults.length > 0)
+                                handleSelectDog(searchResults[0])
+                        }
+                    }}
+                    placeholder="Add a dog by call name, registered name, or CWA number. Enter quick adds the first result"
+                    className="w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-[#12301D] outline-none focus:ring-2 focus:ring-[#2E6B3F]/30"
+                />
+                {searchQuery && searchResults.length > 0 && (
+                    <ul className="absolute z-10 mt-1 w-full rounded-lg border border-black/10 bg-white shadow-lg max-h-60 overflow-y-auto">
+                        {searchResults.map((cwaNumber, idx) => (
+                            <li
+                                key={cwaNumber}
+                                onClick={() => handleSelectDog(cwaNumber)}
+                                className={`px-3 py-2 text-sm cursor-pointer transition bg-gray-10 hover:bg-gray-200` + (idx == 0 ? "border-black border-2" : "")}
+                            >
+                                <div className="font-medium text-[#12301D]">
+                                    {results[cwaNumber].callName}
+                                    {results[cwaNumber].callName !== results[cwaNumber].registeredName && (
+                                        <span className="text-gray-500 ml-1">({results[cwaNumber].registeredName})</span>
+                                    )}
+                                </div>
+                                <div className="text-xs text-gray-500">CWA: {cwaNumber}</div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {availableDogs.length === 0 && !searchQuery && (
+                    <p className="mt-2 text-xs text-gray-400">All dogs already in this race</p>
+                )}
+                {searchQuery && searchResults.length === 0 && (
+                    <p className="mt-2 text-xs text-gray-400">No dogs found</p>
+                )}
+            </div>
 
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -191,7 +167,7 @@ export default function RaceSection({
                         </tr>
                     </thead>
                     <tbody>
-                        {raceResults.length === 0 && !showAddDog && (
+                        {raceResults.length === 0 && (
                             <tr>
                                 <td colSpan={6} className="py-4 text-center text-gray-400 text-sm">
                                     No dogs in this race yet
