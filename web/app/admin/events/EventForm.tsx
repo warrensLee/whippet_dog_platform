@@ -39,7 +39,7 @@ function PersonSelectField({
     return (
         <div className={className}>
             <FieldLabel label={label} required={required} />
-            <PersonField value={value} onChange={onChange} readOnly={loading} />
+            <PersonField value={value} onChange={onChange} readOnly={loading} required={required} />
         </div>
     );
 }
@@ -114,7 +114,7 @@ export default function EventForm({
                     value={values.judge}
                     onChange={(result) => updateField("judge", result)}
                     loading={personLoading}
-                    required={true}
+                    required={false}
                 />
             </div>
 

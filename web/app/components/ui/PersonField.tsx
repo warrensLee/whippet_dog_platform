@@ -9,12 +9,12 @@ export type PersonSearchResult = {
 };
 
 
-export default function PersonField({ value, onChange, readOnly = false }: { value: PersonSearchResult | null | undefined, onChange: (result: PersonSearchResult | undefined) => void, readOnly?: boolean }) {
+export default function PersonField({ value, onChange, readOnly = false, required = false }: { value: PersonSearchResult | null | undefined, onChange: (result: PersonSearchResult | undefined) => void, readOnly?: boolean, required: boolean }) {
     const [searchQuery, setSearchQuery] = useState("")
     const [searching, setSearching] = useState(false)
     const [peopleOptions, setPeopleOptions] = useState<PersonSearchResult[]>([])
     const [searchError, setSearchError] = useState("")
-
+    const error = (required && !value) || (!value && searchQuery != "")
     React.useEffect(() => {
         if (value) {
             const name = `${value.firstName || ""} ${value.lastName || ""}`.trim();
@@ -107,7 +107,7 @@ export default function PersonField({ value, onChange, readOnly = false }: { val
                 }}
                 placeholder="Search people by name or ID..."
                 disabled={readOnly}
-                className={`w-full rounded-2xl border border-black/10 bg-white px-4 py-2.5 text-sm text-[#12301D] outline-none focus:ring-4 focus:ring-[#2E6B3F]/20 ${readOnly ? 'cursor-not-allowed bg-gray-100 text-gray-600' : ''}`}
+                className={`w-full rounded-2xl border border-black/10 px-4 py-2.5 text-sm text-[#12301D] outline-none focus:ring-4 focus:ring-[#2E6B3F]/20 ${readOnly ? 'cursor-not-allowed bg-gray-100 text-gray-600' : ''} ${error ? 'bg-red-300' : 'bg-white'}`}
             />
 
             {!searching && searchQuery.trim() && !readOnly && peopleOptions.length > 0 && (
