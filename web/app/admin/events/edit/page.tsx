@@ -324,6 +324,8 @@ function EditEventPage() {
 
             setForm(cleanedForm);
             setInitialForm(cleanedForm);
+            setSuccess("Meet saved successfully")
+            setTimeout(() => setSuccess(""), 3000)
             return true;
         }
         catch (e) {
@@ -410,46 +412,59 @@ function EditEventPage() {
                                 canEditPrivateNotes={user !== undefined && user !== "NotAuthenticated" && user.SystemRole === "ADMIN"}
                             />
                             <MeetResultEditor value={entries} onChange={handleEntriesChange} setResultsValid={setResultsValid} />
-                            <div className="mt-4 flex gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        handleSubmit().then((e) => {
-                                            if (e) {
-                                                setTimeout(() => {
-                                                    router.push("/admin/events/edit?meetNumber=" + form.meetNumber)
-                                                }, 2000)
-                                            }
+                            <div className="sticky bottom-0 bg-white rounded-lg">
+                                <div className="mt-4 flex justify-between bg-white py-4 px-4 rounded-lg">
+                                    <div className="gap-3 flex">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                handleSubmit().then((e) => {
+                                                    if (e) {
+                                                        setTimeout(() => {
+                                                            router.push("/admin/events/edit?meetNumber=" + form.meetNumber)
+                                                        }, 2000)
+                                                    }
 
-                                        })
-                                    }
-                                    }
-                                    disabled={!entries || !resultsValid || saving}
-                                    className="rounded-full bg-[#2E6B3F] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#255733] disabled:opacity-50"
-                                >
-                                    {saving ? "Saving..." : "Save"}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        router.back()
-                                    }}
-                                    disabled={saving}
-                                    className="rounded-full border border-[#12301D]/15 bg-white px-6 py-3 text-sm font-semibold text-[#12301D] transition hover:bg-[#12301D]/5 disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
+                                                })
+                                            }
+                                            }
+                                            disabled={!entries || !resultsValid || saving}
+                                            className="rounded-full bg-[#2E6B3F] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#255733] disabled:opacity-50"
+                                        >
+                                            {saving ? "Saving..." : "Save"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                router.back()
+                                            }}
+                                            disabled={saving}
+                                            className="rounded-full border border-[#12301D]/15 bg-white px-6 py-3 text-sm font-semibold text-[#12301D] transition hover:bg-[#12301D]/5 disabled:opacity-50"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            scrollTo(0, 0);
+                                        }}
+                                        className="rounded-full border border-[#12301D]/15 bg-white px-6 py-3 text-sm font-semibold text-[#12301D] transition hover:bg-[#12301D]/5 disabled:opacity-50"
+                                    >
+                                        Scroll to top
+                                    </button>
+                                </div>
+                                {success && (
+                                    <div className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+                                        {success}
+                                    </div>
+                                )}
+                                {error && (
+                                    <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+                                        {error}
+                                    </div>
+                                )}
                             </div>
-                            {success && (
-                                <div className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
-                                    {success}
-                                </div>
-                            )}
-                            {error && (
-                                <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
-                                    {error}
-                                </div>
-                            )}
                         </div>
                     </div>
                 </section>
