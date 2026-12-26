@@ -64,17 +64,12 @@ export default function RaceSection({
         onRaceDogChange({ ...result, box: value });
     }
 
-    function handleIncidentChange(result: RaceResult, value: string | undefined) {
-        onRaceDogChange({ ...result, incident: value });
-    }
-
     function handleSelectDog(cwaNumber: string) {
         const highestPlacement = Math.max(...raceResults.map((r) => (r.placement == "AOM") ? 0 : r.placement), 0)
         onChangeRace([...raceResults, {
             cwaNumber: cwaNumber,
             box: undefined,
             placement: highestPlacement + 1,
-            incident: undefined
         }])
         setSearchQuery("");
     }
@@ -162,7 +157,6 @@ export default function RaceSection({
                             <th className="text-left py-2 px-2 font-medium text-[#12301D] w-20">CWA</th>
                             <th className="text-left py-2 px-2 font-medium text-[#12301D] w-16">Box</th>
                             <th className="text-left py-2 px-2 font-medium text-[#12301D] w-20">Place</th>
-                            <th className="text-left py-2 px-2 font-medium text-[#12301D]">Incident</th>
                             <th className="text-left py-2 px-2 font-medium text-[#12301D] w-8"></th>
                         </tr>
                     </thead>
@@ -202,13 +196,6 @@ export default function RaceSection({
                                             <option key={opt} value={opt}>{opt}</option>
                                         ))}
                                     </select>
-                                </td>
-                                <td className="py-2 px-2">
-                                    <input
-                                        value={dog.incident}
-                                        onChange={(e) => handleIncidentChange(dog, e.target.value)}
-                                        className="w-full rounded border border-black/10 px-2 py-1 text-sm text-[#12301D] outline-none focus:ring-2 focus:ring-[#2E6B3F]/30"
-                                    />
                                 </td>
                                 <td className="py-2 px-2">
                                     <button

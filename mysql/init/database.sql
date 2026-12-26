@@ -138,7 +138,6 @@ CREATE TABLE `RaceResults` (
     `MeetPoints` DECIMAL(3,2) NOT NULL,
     `AOMEarned` DECIMAL(3,2) NOT NULL,
     `DPCPoints` DECIMAL(3,2) NOT NULL,
-    `Incident` VARCHAR(20),
     `LastEditedBy` INT,
     `LastEditedAt` TIMESTAMP,
     UNIQUE (`MeetNumber`, `CWANumber`, `Program`, `RaceNumber`)
@@ -158,6 +157,7 @@ CREATE TABLE `MeetResults` (
     `ARXEarned` DECIMAL(5,2) NOT NULL,
     `NARXEarned` DECIMAL(5,2) NOT NULL,
     `Shown` CHAR(1) NOT NULL,
+    `Incident` VARCHAR(20),
     `ShowPlacement` VARCHAR(4),
     `ShowPoints` DECIMAL(4,2),
     `DPCLeg` CHAR(1),

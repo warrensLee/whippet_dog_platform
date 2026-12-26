@@ -71,6 +71,7 @@ class CsvImporter:
             "hcLegEarned": ("hcLegEarned", "HCLegEarned", "HC LEG EARNED"),
             "aomEarned": ("aomEarned", "AOMEarned", "AOM EARNED"),
             "dpcPoints": ("dpcPoints", "DPCPoints", "DPC POINTS"),
+            "incident": ("incident", "Incident", "INCIDENT"),
         },
         "race_results": {
             "meetNumber": ("meetNumber", "MeetNumber", "MEET NUMBER", "Meet #"),
@@ -82,7 +83,6 @@ class CsvImporter:
             "meetPoints": ("meetPoints", "MeetPoints", "MEET POINTS", "Points"),
             "aomEarned": ("aomEarned", "AOMEarned", "AOM EARNED"),
             "dpcPoints": ("dpcPoints", "DPCPoints", "DPC POINTS", "DPC"),
-            "incident": ("incident", "Incident", "INCIDENT"),
         },
         "dog_owners": {
             "cwaId": ("cwaId", "CWAID", "CWA ID", "cwa_id", "cwaid"),
@@ -404,7 +404,6 @@ class CsvImporter:
                         continue
 
                 before_snapshot = meet_result.to_dict() if hasattr(meet_result, "to_dict") else None
-                meet_result.update_from_race_results()
                 after = MeetResult.find_by_identifier(meet, cwa)
                 after_snapshot = after.to_dict() if after and hasattr(after, "to_dict") else None
 
@@ -484,8 +483,6 @@ def _sync_from_race_result(race_result_obj, editor_id, now):
         return
     
     meet_result = MeetResult.find_by_identifier(meet_number, cwa_number)
-    if meet_result:
-        meet_result.update_from_race_results()
     
     dog = Dog.find_by_identifier(cwa_number)
     if dog:

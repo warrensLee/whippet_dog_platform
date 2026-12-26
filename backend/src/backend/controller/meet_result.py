@@ -34,7 +34,6 @@ def _get_race_entries(meet_number: str, program: str, race_number: str):
             rr.AOMEarned AS AOMEarned,
             rr.DPCPoints AS DPCPoints,
             rr.Box AS Box,
-            rr.Incident AS Incident,
             d.CallName AS CallName,
             d.RegisteredName AS RegisteredName
         FROM RaceResults rr
@@ -65,7 +64,7 @@ def edit_result_view(meet_number):
             rr.RaceNumber,
             rr.Box,
             rr.Placement,
-            rr.Incident,
+            mr.Incident,
             mr.CWANumber,
             mr.EntryType,
             mr.ARXEarned,
@@ -122,6 +121,7 @@ def edit_result_view(meet_number):
                 "hcWinner": bool(row.get("HCLegEarned") == "1"),
                 "entryType": row.get("EntryType") or "",
                 "meetPlacement": int(row.get("MeetPlacement") or 0),
+                "incident": row.get("Incident"),
                 "meetPoints": float(row.get("MeetPoints") or 0),
                 "dpcLeg": row.get("DPCLeg") == "1",
                 "aomEarned": float(row.get("AOMEarned") or 0) if row.get("AOMEarned") is not None else 0,
@@ -183,10 +183,10 @@ def bulk_update_edit_result_view(meet_number):
         for raceIdx in range(len(program)):
             race = program[raceIdx]
             for raceEntry in race:
-                result = RaceResult(meet_number,raceEntry["cwaNumber"],programIdx+1,raceIdx+1,raceEntry["box"] if "box" in raceEntry else None,raceEntry["placement"],0,0,0,raceEntry["incident"] if "incident" in raceEntry else None,editor_id,now)
+                result = RaceResult(meet_number,raceEntry["cwaNumber"],programIdx+1,raceIdx+1,raceEntry["box"] if "box" in raceEntry else None,raceEntry["placement"],0,0,0,editor_id,now)
                 result.save()
     for cwaNumber, dog in dogs.items():
-        new_result = MeetResult(meet_number, cwaNumber, dog["average"], dog["grade"], dog["meetPlacement"], 0, 0, dog["meetPoints"], dog["ARXEarned"], dog["NARXEarned"], dog["shown"], dog["showPlace"] if "showPlace" in dog and dog["showPlace"] != "N/A" else None, dog["showPoints"], dog["dpcLeg"], 0, 1 if dog["hcWinner"] else 0, dog["AOMEarned"] if "AOMEarned" in dog else 0, dog["dpcPoints"], dog["entryType"], editor_id, now)
+        new_result = MeetResult(meet_number, cwaNumber, dog["average"], dog["grade"], dog["meetPlacement"], 0, 0, dog["meetPoints"], dog["ARXEarned"], dog["NARXEarned"], dog["shown"], dog["showPlace"] if "showPlace" in dog and dog["showPlace"] != "N/A" else None, dog["showPoints"], dog["dpcLeg"], 0, 1 if dog["hcWinner"] else 0, dog["AOMEarned"] if "AOMEarned" in dog else 0, dog["dpcPoints"], dog["entryType"], dog["incident"] if "incident" in dog else None, editor_id, now)
         new_result.save()
 
     for cwa in all_in_meet_set:
@@ -206,24 +206,27 @@ def list_final_meet_results_for_meet(meet_number):
     data = []
 
     for index, row in enumerate(rows, 1):
+        dog = Dog.find_by_identifier(row.cwa_number)
+        assert dog is not None
         data.append({
-            "cwaNumber": row.get("CWANumber"),
-            "meetPlacement": row.get("MeetPlacement"),
-            "grade": row.get("Grade"),
-            "callName": row.get("CallName"),
-            "registeredName": row.get("RegisteredName"),
-            "entryType": row.get("EntryType"),
-            "meetPoints": float(row.get("MeetPoints") or 0),
-            "arxEarned": float(row.get("ARXEarned") or 0),
-            "narxEarned": float(row.get("NARXEarned") or 0),
-            "incident": row.get("Incident"),
-            "hcScore": float(row.get("HCScore") or 0),
-            "matchPoints": float(row.get("MatchPoints") or 0),
-            "dpcPoints": float(row.get("DPCPoints") or 0),
-            "shown": row.get("Shown") == "1",
-            "showPlacement": row.get("ShowPlacement"),
-            "showPoints": float(row.get("ShowPoints") or 0),
-            "HCLegEarned": bool(row.get("HCLegEarned") == "1")
+            "cwaNumber": dog.cwa_number,
+            "meetPlacement": row.meet_placement,
+            "grade": row.grade,
+            "callName": dog.call_name,
+            "registeredName": dog.registered_name,
+            "entryType": row.entry_type,
+            "meetPoints": float(row.meet_points or 0),
+            "arxEarned": float(row.arx_earned or 0),
+            "narxEarned": float(row.narx_earned or 0),
+            "incident": row.incident,
+            "hcScore": float(row.hc_score or 0),
+            "matchPoints": float(row.match_points or 0),
+            "dpcPoints": float(row.dpc_points or 0),
+            "shown": row.shown == "1",
+            "showPlacement": row.show_placement,
+            "showPoints": float(row.show_points or 0),
+            "HCLegEarned": bool(row.hc_leg_earned == "1"),
+            "incident": row.incident
         })
 
     return jsonify({"ok": True, "data": data}), 200
@@ -250,7 +253,6 @@ def get_race_entries(meet_number, program, race_number):
             "aomEarned": row.get("AOMEarned"),
             "dpcPoints": row.get("DPCPoints"),
             "box": row.get("Box"),
-            "incident": row.get("Incident"),
         })
 
     return jsonify({

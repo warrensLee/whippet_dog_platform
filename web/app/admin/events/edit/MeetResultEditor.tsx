@@ -44,6 +44,7 @@ export default function MeetResultEditor({
         }
 
         const newDog: DogResults = {
+            incident: undefined,
             shown: false,
             callName: dog.callName,
             grade: dog.grade as Grade,

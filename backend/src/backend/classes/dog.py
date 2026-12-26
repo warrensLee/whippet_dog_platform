@@ -32,7 +32,7 @@ class Dog:
                   historical_meet_points_1=0, historical_meet_points_2=0, historical_meet_points_3=0):
         self.cwa_number = cwa_number
         self.registered_number = registered_number
-        self.registry =registry 
+        self.registry = registry 
         self.call_name = call_name
         self.registered_name = registered_name
         self.birthdate = birthdate
@@ -975,8 +975,8 @@ class Dog:
                   SELECT 1 FROM RaceResults rr
                   WHERE rr.MeetNumber = mr.MeetNumber
                     AND rr.CWANumber = mr.CWANumber
-                    AND rr.Incident IS NOT NULL
-                    AND TRIM(rr.Incident) != ''
+                    AND mr.Incident IS NOT NULL
+                    AND TRIM(mr.Incident) != ''
               )
         """, (self.cwa_number,))
 

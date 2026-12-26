@@ -2,7 +2,6 @@ export type RaceResult = {
     cwaNumber: string,
     box: number | undefined,
     placement: number | "AOM",
-    incident: string | undefined
 
 }
 export type Race = RaceResult[]
@@ -15,6 +14,7 @@ export type Grade = "A" | "B" | "C" | "D" | "F" | "FTE"
 
 export type EntryType = "REG" | "PUPPY"
 export type DogResults = {
+    incident: string | undefined
     registeredName: string
     callName: string
     shown: boolean;
@@ -47,7 +47,7 @@ export function calculateAom(results: MeetResult): MeetResult {
     for (const program of results.programs) {
         for (const race of program) {
             for (const result of race) {
-                if (result.placement == "AOM" && !(result.incident && result.incident.trim())) {
+                if (result.placement == "AOM" && !(results.dogs[result.cwaNumber].incident && results.dogs[result.cwaNumber].incident!.trim())) {
                     const dog = newResults.dogs[result.cwaNumber]
                     newResults.dogs[result.cwaNumber] = { ...dog, AOMEarned: (dog.AOMEarned || 0) + 0.5 }
                 }
