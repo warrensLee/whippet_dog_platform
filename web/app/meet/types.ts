@@ -18,7 +18,7 @@ export interface FinalMeetResult {
     shown?: boolean
     HCLegEarned?: boolean
     showPoints?: number
-    showPlacement?: string
+    showPlacement?: number | "AOM1" | "AOM2" | "AOM3"
 }
 
 export interface EventDetail {

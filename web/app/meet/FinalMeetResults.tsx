@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Card from "@/app/components/ui/Card";
 import { FinalMeetResult } from "./types";
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import CheckIcon from '@mui/icons-material/Check';
 
 const TABLE_HEADER_ITEM_STYLE = "px-1.5 py-[2px] text-center whitespace-nowrap"
 const TABLE_POINTS_STYLE = "px-2 py-1 whitespace-nowrap text-[13px] text-center";
@@ -26,8 +26,8 @@ function ShowResultsTable({ results }: { results: FinalMeetResult[] }) {
             <tr className={TABLE_HEADER_STYLE}>
               <th className={TABLE_HEADER_ITEM_STYLE}>Show Place</th>
               <th className={TABLE_HEADER_ITEM_STYLE}>Dog</th>
-              <th className={TABLE_HEADER_ITEM_STYLE}>Show Points</th>
               <th className={TABLE_HEADER_ITEM_STYLE}>DPC points</th>
+              <th className={TABLE_HEADER_ITEM_STYLE}>High Combined</th>
             </tr>
           </thead>
           <tbody>
@@ -53,10 +53,10 @@ function ShowResultsTable({ results }: { results: FinalMeetResult[] }) {
                   </Link>
                 </td>
                 <td className={TABLE_POINTS_STYLE}>
-                  {formatValue(dog.showPoints)}
+                  {formatValue(dog.dpcPoints)}
                 </td>
                 <td className={TABLE_POINTS_STYLE}>
-                  {formatValue(dog.dpcPoints)}
+                  {dog.HCLegEarned && <CheckIcon />}
                 </td>
               </tr>
             ))}
@@ -71,9 +71,11 @@ function ShowResultsTable({ results }: { results: FinalMeetResult[] }) {
 function ResultsTable({
   title,
   results,
+  isPuppy = false,
 }: {
   title: string;
   results: FinalMeetResult[];
+  isPuppy: boolean
 }) {
 
 
@@ -90,9 +92,8 @@ function ResultsTable({
               <th className={TABLE_HEADER_ITEM_STYLE}>Dog</th>
               <th className={TABLE_HEADER_ITEM_STYLE}>Meet Points</th>
               <th className={TABLE_HEADER_ITEM_STYLE}>Incident</th>
-              <th className={TABLE_HEADER_ITEM_STYLE}>ARX</th>
-              <th className={TABLE_HEADER_ITEM_STYLE}>NARX</th>
-              <th className={TABLE_HEADER_ITEM_STYLE}>High Combined</th>
+              {!isPuppy && <th className={TABLE_HEADER_ITEM_STYLE}>ARX</th>}
+              {!isPuppy && <th className={TABLE_HEADER_ITEM_STYLE}>NARX</th>}
             </tr>
           </thead>
           <tbody>
@@ -123,21 +124,13 @@ function ResultsTable({
                 <td className="px-2 py-1 max-w-[140px] text-[13px]">
                   {formatValue(dog.incident ?? dog.scratchDQInfo)}
                 </td>
-                <td className={TABLE_POINTS_STYLE}>
+                {!isPuppy && <td className={TABLE_POINTS_STYLE}>
                   {formatValue(dog.arxEarned)}
-                </td>
-                <td className={TABLE_POINTS_STYLE}>
+                </td>}
+                {!isPuppy && <td className={TABLE_POINTS_STYLE}>
                   {formatValue(dog.narxEarned)}
-                </td>
-                <td className={TABLE_POINTS_STYLE}>
-                  {dog.HCLegEarned && <EmojiEventsIcon sx={{
-                    stroke: 'black',
-                    strokeWidth: 1,
-                    fill: "yellow",
-                    width: "24px",
-                    height: "24px",
-                  }} />}
-                </td>
+                </td>}
+
               </tr>
             ))}
           </tbody>
@@ -163,12 +156,21 @@ export default function FinalMeetResults({
 
   const showResults = results.filter(
     (dog) => dog.shown
-  ).sort((a, b) => {
-    let aShowPlacement = Number(a.showPlacement) || Infinity
-    let bShowPlacement = Number(b.showPlacement) || Infinity
-    if (aShowPlacement == 0) aShowPlacement = Infinity
-    if (bShowPlacement == 0) bShowPlacement = Infinity
-    return aShowPlacement - bShowPlacement
+  ).sort((a: FinalMeetResult, b: FinalMeetResult) => {
+    function normalizePlacement(placement: number | "AOM1" | "AOM2" | "AOM3"): number {
+      switch (placement) {
+        case "AOM1":
+          return Number.MAX_SAFE_INTEGER - 3
+        case "AOM2":
+          return Number.MAX_SAFE_INTEGER - 2
+        case "AOM3":
+          return Number.MAX_SAFE_INTEGER - 1
+        default:
+          return placement
+
+      }
+    }
+    return normalizePlacement(a.showPlacement || Number.MAX_SAFE_INTEGER) - normalizePlacement(b.showPlacement || Number.MAX_SAFE_INTEGER)
   })
 
 
@@ -180,9 +182,9 @@ export default function FinalMeetResults({
         </p>
       ) : (
         <div className="space-y-6">
-          {adultResults.length > 0 && <ResultsTable title="Adult Results" results={adultResults} />}
+          {adultResults.length > 0 && <ResultsTable title="Adult Results" results={adultResults} isPuppy={false} />}
           {puppyResults.length > 0 && (
-            <ResultsTable title="Puppy Results" results={puppyResults} />
+            <ResultsTable title="Puppy Results" results={puppyResults} isPuppy={true} />
           )}
           {showResults.length > 0 && (
             <ShowResultsTable results={showResults} />
