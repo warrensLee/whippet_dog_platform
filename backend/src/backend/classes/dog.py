@@ -28,7 +28,7 @@ class Dog:
                   manual_narx_points_adjustment=0, manual_show_points_adjustment=0,
                   manual_dpc_points_adjustment=0, manual_meet_appearances_adjustment=0,
                   manual_meet_wins_adjustment=0, manual_dpc_legs_adjustment=0,
-                  manual_high_combined_wins_adjustment=0,
+                  manual_high_combined_wins_adjustment=0, microchip=None,
                   historical_meet_points_1=0, historical_meet_points_2=0, historical_meet_points_3=0):
         self.cwa_number = cwa_number
         self.registered_number = registered_number
@@ -70,7 +70,7 @@ class Dog:
         self.kennel_club_champion = kennel_club_champion
         self.last_edited_by = last_edited_by
         self.last_edited_at = last_edited_at
-
+        self.microchip = microchip
         self.meet_points = _float_or_zero(self.meet_points)
         self.arx_points = _float_or_zero(self.arx_points)
         self.narx_points = _float_or_zero(self.narx_points)
@@ -360,6 +360,7 @@ class Dog:
             dam_dna=(data.get("damDna") or "").strip() or None,
             kennel_club_champion=data.get("kennelClubChampion"),
             last_edited_by=data.get("lastEditedBy"),
+            microchip=data.get("microchip"),
             last_edited_at=data.get("lastEditedAt"),
             historical_meet_points_1=(data.get("historicalMeetPoints1") or "").strip() or None,
             historical_meet_points_2=(data.get("historicalMeetPoints2") or "").strip() or None,
@@ -374,6 +375,7 @@ class Dog:
         return cls(
             cwa_number=row.get("CWANumber"),
             registered_number=row.get("RegisteredNumber"),
+            microchip=row.get("Microchip"),
             registry=row.get("Registry"),
             call_name=row.get("CallName"),
             registered_name=row.get("RegisteredName"),
@@ -429,7 +431,7 @@ class Dog:
                     ManualDPCPointsAdjustment, ManualMeetAppearancesAdjustment,
                     ManualMeetWinsAdjustment, ManualDPCLegsAdjustment,
                     ManualHighCombinedWinsAdjustment, HistoricalMeetPoints1, HistoricalMeetPoints2, HistoricalMeetPoints3,
-                    PublicNotes, PrivateNotes,
+                    PublicNotes, PrivateNotes, Microchip,
                     DNA, SireDNA, DamDNA, KennelClubChampion, LastEditedBy, LastEditedAt
             FROM Dog
             WHERE CWANumber = %s
@@ -674,6 +676,7 @@ class Dog:
         str_field(errors, self.cwa_number, "CWA Number", max_length=10, required=True)
         str_field(errors, self.registered_name, "Registered Name", max_length=200, required=True)
         str_field(errors, self.call_name, "Call Name", max_length=50)
+        str_field(errors, self.microchip, "Microchip", max_length=20)
         str_field(errors, self.registered_number, "Registered Number", max_length=50)
         
         enum_field(errors, self.status, "Status", self.VALID_STATUSES, required=True)
@@ -726,12 +729,12 @@ class Dog:
                     ManualMeetWinsAdjustment, ManualDPCLegsAdjustment,
                     ManualHighCombinedWinsAdjustment, HistoricalMeetPoints1, HistoricalMeetPoints2, HistoricalMeetPoints3,
                     PublicNotes, PrivateNotes,
-                    DNA, SireDNA, DamDNA, KennelClubChampion, LastEditedBy, LastEditedAt
+                    DNA, SireDNA, DamDNA, KennelClubChampion, Microchip, LastEditedBy, LastEditedAt
                 )
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s, %s, %s, %s,
                         %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     self.cwa_number,
@@ -772,6 +775,7 @@ class Dog:
                     self.sire_dna,
                     self.dam_dna,
                     self.kennel_club_champion,
+                    self.microchip,
                     self.last_edited_by,
                     self.last_edited_at,
                 ),
@@ -823,6 +827,7 @@ class Dog:
                     SireDNA = %s,
                     DamDNA = %s,
                     KennelClubChampion = %s,
+                    Microchip = %s,
                     LastEditedBy = %s,
                     LastEditedAt = %s
                 WHERE CWANumber = %s
@@ -865,6 +870,7 @@ class Dog:
                     self.sire_dna,
                     self.dam_dna,
                     self.kennel_club_champion,
+                    self.microchip,
                     self.last_edited_by,
                     self.last_edited_at,
                     self.cwa_number
@@ -1098,6 +1104,7 @@ class Dog:
             "sireDna": self.sire_dna,
             "damDna": self.dam_dna,
             "kennelClubChampion": self.kennel_club_champion,
+            "microchip": self.microchip,
             "lastEditedBy": self.last_edited_by,
             "lastEditedAt": self.last_edited_at.isoformat() if self.last_edited_at else None
         }

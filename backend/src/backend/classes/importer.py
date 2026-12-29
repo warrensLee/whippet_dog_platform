@@ -36,6 +36,7 @@ class CsvImporter:
             "callName": ("callName", "CallName", "CALL NAME", "Call Name", "NAME"),
             "birthdate": ("birthdate", "Birthdate", "BIRTHDATE", "Birth Date"),
             "status": ("status", "Status"),
+            "microchip": {"microchip", "Microchip"},
             "currentGrade": ("currentGrade", "CurrentGrade", "CURRENT GRADE", "Grade"),
             "kennelClubChampion": ("kennelClubChampion", "KennelClubChampion", "kennelClub", "KENNEL CLUB", "Kennel Club"),
             "historicalMeetPoints1": ("historicalMeetPoints1", "HistoricalMeetPoints1", "HISTORICAL MEET POINTS 1", "HistoricalMeetPoints1"),

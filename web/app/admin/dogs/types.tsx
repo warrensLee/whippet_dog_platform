@@ -41,7 +41,7 @@ export type DogFormValues =
     sireDna: string;
     damDna: string;
     kennelClubChampion: boolean;
-
+    microchip: string | undefined;
     meetPoints: string;
     arxPoints: string;
     narxPoints: string;
@@ -102,7 +102,7 @@ export const emptyDogFormValues: DogFormValues =
   sireDna: "",
   damDna: "",
   kennelClubChampion: false,
-
+  microchip: undefined,
   meetPoints: "0",
   arxPoints: "0",
   narxPoints: "0",

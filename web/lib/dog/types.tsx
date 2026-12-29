@@ -1,4 +1,5 @@
 export interface DogDetail {
+  microchip: string | undefined;
   cwaNumber: string;
   registeredNumber?: string | null;
   registry?: string | null;

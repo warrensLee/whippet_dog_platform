@@ -44,6 +44,7 @@ CREATE TABLE `Dog` (
     `SireDNA` VARCHAR(50),
     `DamDNA` VARCHAR(50),
     `KennelClubChampion` TINYINT(1) NOT NULL DEFAULT 0,
+    `Microchip` VARCHAR(20),
     `LastEditedBy` INT,
     `LastEditedAt` TIMESTAMP
 );

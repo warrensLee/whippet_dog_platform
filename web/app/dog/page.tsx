@@ -227,7 +227,8 @@ function DogPage() {
                   <FieldRow label="DNA" value={dog.dna} />
                   <FieldRow label="Sire DNA" value={dog.sireDna} />
                   <FieldRow label="Dam DNA" value={dog.damDna} />
-
+                  {dog.microchip &&
+                    <FieldRow label="Microchip" value={dog.microchip} />}
                   {dog.pedigreeLink && (
                     <div className="py-2">
                       <a

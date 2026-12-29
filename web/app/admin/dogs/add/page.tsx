@@ -45,6 +45,7 @@ function buildCreatePayload(form: DogFormValues): DogFormValues {
         damDna: form.damDna.trim(),
         meetPoints: "0",
         arxPoints: "0",
+        microchip: form.microchip,
         narxPoints: "0",
         showPoints: "0",
         dpcPoints: "0",

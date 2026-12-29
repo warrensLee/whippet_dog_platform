@@ -248,6 +248,11 @@ export default function DogForm
                     required={false}
                 />
                 <InputField
+                    label="Microchip"
+                    value={(values.microchip ?? "") as string}
+                    onChange={(v) => onChange("microchip", v)}
+                    required={false}
+                />                <InputField
                     label="Registry Type"
                     value={(values.registry ?? "") as string}
                     onChange={(v) => onChange("registry", v)}

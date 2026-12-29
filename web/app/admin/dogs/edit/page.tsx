@@ -63,6 +63,7 @@ function toHtmlDate(date: string): string {
 type RawDogGetResponse = {
     ok: boolean;
     data?: {
+        microchip?: string;
         cwaNumber?: string;
         currentGrade?: string | null;
         registeredNumber?: string | null;
@@ -118,6 +119,7 @@ type RawDogGetResponse = {
 */
 function buildFormFromDog(data: NonNullable<RawDogGetResponse["data"]>): DogFormValues {
     return {
+        microchip: data.microchip,
         cwaNumber: normalizeText(data.cwaNumber),
         currentGrade: normalizeText(data.currentGrade),
         registeredNumber: normalizeText(data.registeredNumber),
@@ -176,6 +178,7 @@ function buildEditPayload(form: DogFormValues): DogFormValues {
 
     return {
         cwaNumber: form.cwaNumber.trim(),
+        microchip: form.microchip,
         currentGrade: form.currentGrade.trim(),
         registeredNumber: form.registeredNumber.trim(),
         registry: form.registry.trim(),

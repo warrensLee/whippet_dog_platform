@@ -228,7 +228,6 @@ def get_dog(cwa_number):
     can_view_private = bool(role and role.edit_dog_scope == UserRole.ALL)
 
     dog_dict = dog.to_dict(include_private=can_view_private)
-
     return jsonify({"ok": True, "data": dog_dict}), 200
 
 @dog_bp.get("/get")
