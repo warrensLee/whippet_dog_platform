@@ -35,7 +35,6 @@ type TitleReportRow = {
   titleDate?: string | null;
   ownerPersonID?: string | null;
   ownerName?: string | null;
-  ownerEmail?: string | null;
 };
 
 type SortKey =
@@ -44,7 +43,6 @@ type SortKey =
   | "cwaNumber"
   | "title"
   | "ownerName"
-  | "ownerEmail";
 
 type SortDirection = "asc" | "desc";
 
@@ -66,7 +64,6 @@ export default function AdminTitlesPage() {
     cwaNumber: "",
     title: "",
     owner: "",
-    email: "",
   });
 
 
@@ -80,8 +77,7 @@ export default function AdminTitlesPage() {
           dog.toLowerCase().includes(filters.dog.toLowerCase()) &&
           row.cwaNumber.toLowerCase().includes(filters.cwaNumber.toLowerCase()) &&
           row.title.toLowerCase().includes(filters.title.toLowerCase()) &&
-          (row.ownerName || "").toLowerCase().includes(filters.owner.toLowerCase()) &&
-          (row.ownerEmail || "").toLowerCase().includes(filters.email.toLowerCase())
+          (row.ownerName || "").toLowerCase().includes(filters.owner.toLowerCase())
         );
       })
       .sort((a, b) => {
@@ -101,8 +97,6 @@ export default function AdminTitlesPage() {
               return row.title.toLowerCase();
             case "ownerName":
               return (row.ownerName || "").toLowerCase();
-            case "ownerEmail":
-              return (row.ownerEmail || "").toLowerCase();
             default:
               return "";
           }
@@ -217,7 +211,6 @@ export default function AdminTitlesPage() {
                     ["cwaNumber", "CWA #"],
                     ["title", "Title"],
                     ["ownerName", "Owner"],
-                    ["ownerEmail", "Email"],
                   ].map(([key, label]) => (
                     <TableCell
                       key={key}
@@ -233,7 +226,7 @@ export default function AdminTitlesPage() {
                 </TableRow>
 
                 <TableRow>
-                  {["date", "dog", "cwaNumber", "title", "owner", "email"].map((key) => (
+                  {["date", "dog", "cwaNumber", "title", "owner"].map((key) => (
                     <TableCell key={key}>
                       <input
                         placeholder="filter"
@@ -255,7 +248,6 @@ export default function AdminTitlesPage() {
                     <TableCell>{row.cwaNumber}</TableCell>
                     <TableCell>{row.title}</TableCell>
                     <TableCell>{row.ownerName}</TableCell>
-                    <TableCell>{row.ownerEmail}</TableCell>
                     <TableCell>
                       <Link href={`/dog?id=${row.cwaNumber}`} style={{ color: "blue" }}>Dog</Link>
                     </TableCell>

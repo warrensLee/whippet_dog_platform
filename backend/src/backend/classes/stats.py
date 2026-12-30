@@ -278,7 +278,10 @@ class Stats:
 
         query = f"""
             SELECT 
-                d.*,
+                d.CWANumber,
+                d.ManualMeetPointsAdjustment,
+                d.ManualShowPointsAdjustment,
+                d.ManualDPCPointsAdjustment,
                 CONCAT(o.FirstName, ' ', o.LastName) AS owner_name,
                 o.PersonID AS owner_id,
                 COALESCE(rr.total_meet_points, 0) + {manual_meet_expr} AS total_meet_points,

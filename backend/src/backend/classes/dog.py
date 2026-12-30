@@ -1052,7 +1052,7 @@ class Dog:
             "CurrentGrade": self.current_grade
         }
     
-    def to_dict(self, include_private=True):
+    def to_dict(self, include_private=False):
         """Convert to dictionary for JSON responses."""
         ytd_match = self.get_ytd_show_points(self.cwa_number)
         data = {

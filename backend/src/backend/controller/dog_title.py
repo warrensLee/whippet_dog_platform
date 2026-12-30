@@ -149,7 +149,6 @@ def get_earned_titles():
             "nameSuffix": row.get("NameSuffix"),
             "ownerPersonID": row.get("OwnerPersonID"),
             "ownerName": owner_name or None,
-            "ownerEmail": row.get("OwnerEmailAddress"),
         })
 
     return jsonify({"ok": True, "data": data, "count": len(data)}), 200

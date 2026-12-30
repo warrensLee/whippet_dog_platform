@@ -209,7 +209,7 @@ export default function DogOwnersSection({ cwaNumber }: { cwaNumber: string }) {
 
                 <div className="border-t border-black/8 pt-5">
                     <p className="mb-3 text-sm font-medium text-[#12301D]">Add an owner</p>
-                    <PersonField onChange={handleAdd} value={undefined} />
+                    <PersonField onChange={handleAdd} value={undefined} required={false} />
 
                 </div>
 

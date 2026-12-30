@@ -44,7 +44,6 @@ def register_dog():
         changed_by=current_editor_id(),
         source="api/dog/register POST",
         before_obj=None,
-        after_obj=dog.to_dict(),
     )
 
     #update titles based on dog attributes
@@ -103,7 +102,7 @@ def edit_dog():
     dog.update_from_meet_results()
 
     refreshed_dog = Dog.find_by_identifier(dog.cwa_number)
-    after_snapshot = refreshed_dog.to_dict() if refreshed_dog else None
+    after_snapshot = refreshed_dog.to_dict(include_private=True) if refreshed_dog else None
 
     ChangeLog.log(
         changed_table="Dog",
@@ -139,7 +138,7 @@ def delete_dog():
     if role.edit_dog_scope == UserRole.SELF and not _is_owner(dog.cwa_number):
         return jsonify({"ok": False, "error": "Not allowed to delete this dog"}), 403
 
-    before_snapshot = dog.to_dict()
+    before_snapshot = dog.to_dict(include_private=True)
 
     owners = DogOwner.list_for_dog(dog.cwa_number)
     titles = DogTitle.list_for_dog(dog.cwa_number)
@@ -233,7 +232,7 @@ def get_dog(cwa_number):
 @dog_bp.get("/get")
 def list_all_dogs():
     dogs = Dog.list_all_dogs()
-    dogs_data = [dog.to_dict() for dog in dogs]
+    dogs_data = [dog.to_dict(include_private=False) for dog in dogs]
     return jsonify({"ok": True, "data": dogs_data}), 200
 
 @dog_bp.get("/title_descriptions/<cwa_number>")
@@ -254,23 +253,6 @@ def list_dog_titles(cwa_number):
 
     dog_titles = [x.title for x in DogTitle.list_for_dog(cwa_number)]
     return jsonify({"ok": True, "data": dog_titles}), 200
-
-@dog_bp.get("/grade/<cwa_number>")
-def get_dog_grade(cwa_number):
-    dog = Dog.find_by_identifier(cwa_number)
-    if not dog:
-        return jsonify({"ok": False, "error": "Dog not found"}), 404
-
-    computed = dog.check_grade()
-    return jsonify(
-        {
-            "ok": True,
-            "data": {
-                "cwaNumber": dog.cwa_number,
-                "computedGrade": computed,
-            },
-        }
-    ), 200
 
 @dog_bp.get("/search")
 def search_dogs():

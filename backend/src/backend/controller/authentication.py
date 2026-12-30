@@ -23,6 +23,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 @auth_bp.post("/register")
 def register():
     data = request.get_json(silent=True) or {}
+    data.pop("systemRole", None) 
     password = data.get("password") or ""
     invite_token = (data.get("token") or "").strip()
     if not invite_token:
