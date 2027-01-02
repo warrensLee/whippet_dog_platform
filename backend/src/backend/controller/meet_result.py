@@ -137,7 +137,7 @@ def edit_result_view(meet_number):
         race = int(race)
         program = int(program)
 
-        if len(race_data) < int(race):
+        if len(race_data) < program:
             race_data.append([])
 
         if len(race_data[program-1]) < race:
